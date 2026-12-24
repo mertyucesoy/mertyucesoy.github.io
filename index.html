@@ -931,12 +931,24 @@ const courtLight = new THREE.PointLight(0xfff1dc, 0, 60, 1.4); courtLight.positi
 /* ---------- the site context model, as a maquette beside the site ---------- */
 const maq = new THREE.Group(); maq.position.copy(MQ); scene.add(maq);
 const plinth = new THREE.Mesh(new THREE.BoxGeometry(54, 1.4, 54), new THREE.MeshStandardMaterial({ color: 0x1a1b20, roughness: .5, metalness: .4 })); plinth.position.y = .7; plinth.castShadow = plinth.receiveShadow = true; maq.add(plinth);
-fetch('data/moda.json').then(r => r.json()).then(d => {
+Promise.all([fetch('data/moda.json').then(r => r.json()), fetch('data/moda-zemin.json').then(r => r.json()).catch(() => null)]).then(([d, zm]) => {      // zm: streets, green and trees from OpenStreetMap (araclar/moda_zemin.py); the model stands without it
   const model = new THREE.Group(); model.scale.setScalar(MS); model.position.y = 1.4; maq.add(model);
   const mk = (part, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(part.pos, 3)); g.setIndex(part.idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; model.add(m); };
-  mk(d.terrain, new THREE.MeshStandardMaterial({ color: 0x6f665e, roughness: 1, side: THREE.DoubleSide }));
+  const roadNear = (x, z) => { if (!zm) return false; for (const y of zm.yol) { const p = y.p, lim = y.w / 2 + 2.2; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], az = p[i + 1], bx = p[i + 2] - ax, bz = p[i + 3] - az, k = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1))); if (Math.hypot(x - ax - bx * k, z - az - bz * k) < lim) return true; } } return false; };
+  const inGreen = (x, z) => { if (!zm) return false; for (const p of zm.yesil) { let inn = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) inn = !inn; if (inn) return true; } return false; };
+  { // the ground: the streets, pavements and green of the real place, painted onto the tool's terrain
+    const N = Math.min(innerWidth, innerHeight) < 600 ? 1024 : 2048, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d'), S = N / 500, X = v => (v + 250) * S;
+    c.fillStyle = '#7d776d'; c.fillRect(0, 0, N, N);
+    if (zm) { const path = p => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](X(p[i]), X(p[i + 1])); }; c.lineJoin = c.lineCap = 'round';
+      c.fillStyle = '#4c6e3d'; for (const p of zm.yesil) { path(p); c.fill(); }
+      for (const [add, col, kk] of [[3.4, '#a39d92', 0], [0, '#2c2d32', 0], [0, '#b3a994', 1]]) for (const y of zm.yol) if (y.k === kk) { path(y.p); c.lineWidth = (y.w + add) * S; c.strokeStyle = col; c.stroke(); }
+      c.setLineDash([3 * S, 4.5 * S]); c.lineCap = 'butt'; c.strokeStyle = 'rgba(232,226,208,.6)'; c.lineWidth = .22 * S; for (const y of zm.yol) if (!y.k && y.w >= 8) { path(y.p); c.stroke(); } }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 8;
+    const T = d.terrain.pos, uv = new Float32Array(T.length / 3 * 2); for (let i = 0; i < T.length / 3; i++) { uv[i * 2] = (T[i * 3] + 250) / 500; uv[i * 2 + 1] = (T[i * 3 + 2] + 250) / 500; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(d.terrain.idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; model.add(m); }
   { // the buildings keep the tool's footprints and heights; the facades are drawn on for display. Every wall knows its own length and its building's height, so the windows sit on the floors and never run over a corner
-    const B = d.buildings, P = B.pos, A = B.att, I = B.idx, n = I.length, pos = [], fa = [], ra = [], occ = new Set(), frac = x => x - Math.floor(x);
+    const B = d.buildings, P = B.pos, A = B.att, I = B.idx, n = I.length, pos = [], fa = [], ra = [], occ = new Set(), roofT = [], frac = x => x - Math.floor(x);
     const tri = (a, b, c, r, H) => { for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); fa.push(0, H - .1, 0, H); ra.push(r, 1); } };                 // extras (parapets, chimneys): wall colour, no windows
     const boxAt = (x, y, z, w, h, r, H) => { const y1 = y + h, c = [[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]];
       for (let k = 0; k < 4; k++) { const p = c[k], q = c[(k + 1) % 4]; tri([p[0], y, p[1]], [q[0], y, q[1]], [q[0], y1, q[1]], r, H); tri([p[0], y, p[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], r, H); }
@@ -948,13 +960,33 @@ fetch('data/moda.json').then(r => r.json()).then(d => {
       const us = q.map(a => a[0] * tx + a[2] * tz), u0 = Math.min(us[0], us[1], us[2]);
       q.forEach((a, k) => { pos.push(a[0], a[1], a[2]); fa.push(wall ? us[k] - u0 : a[0], wall ? a[1] - a[3] : a[2], L, a[4]); ra.push(a[5], wall ? 1 : 0); });
       if (wall && flat) { const top = q.filter(a => a[1] - a[3] > a[4] - .05); if (top.length === 2) { const a = top[0], b = top[1], y = a[1], y1 = y + .75; tri([a[0], y, a[2]], [b[0], y, b[2]], [b[0], y1, b[2]], r, H); tri([a[0], y, a[2]], [b[0], y1, b[2]], [a[0], y1, a[2]], r, H); } }      // a parapet round every flat roof
-      if (!wall) { const xs = q.map(a => a[0]), zs = q.map(a => a[2]); for (let gx = Math.floor(Math.min(...xs) / 6) - 1; gx <= Math.floor(Math.max(...xs) / 6) + 1; gx++) for (let gz = Math.floor(Math.min(...zs) / 6) - 1; gz <= Math.floor(Math.max(...zs) / 6) + 1; gz++) occ.add(gx + ',' + gz);
+      if (!wall && q[0][1] - q[0][3] > H - .05) { roofT.push(t); const xs = q.map(a => a[0]), zs = q.map(a => a[2]); for (let gx = Math.floor(Math.min(...xs) / 6) - 1; gx <= Math.floor(Math.max(...xs) / 6) + 1; gx++) for (let gz = Math.floor(Math.min(...zs) / 6) - 1; gz <= Math.floor(Math.max(...zs) / 6) + 1; gz++) occ.add(gx + ',' + gz);
         const cx = (xs[0] + xs[1] + xs[2]) / 3, cz = (zs[0] + zs[1] + zs[2]) / 3, hh = frac(Math.sin(cx * 12.9 + cz * 78.2) * 43758.5);
-        if (Math.hypot(nx, ny, nz) > 90 && hh < .55) hh < .17 && flat ? boxAt(cx, q[0][1], cz, 1.7, 2.6, r, H) : boxAt(cx, q[0][1], cz, .65, 1.9, r, H); } }                                                         // a stair head or a chimney on the bigger roofs
+        if (flat && Math.hypot(nx, ny, nz) > 90 && hh < .55) hh < .17 ? boxAt(cx, q[0][1], cz, 1.7, 2.6, r, H) : boxAt(cx, q[0][1], cz, .65, 1.9, r, H); } }                                                         // a stair head or a chimney on the bigger roofs
+    { // tiled roofs are pitched: the roof triangles that share corners are one building; its outline carries a hip roof (a ridge on four-sided houses, a point on the rest). Outlines that turn inwards stay flat
+      const par = new Int32Array(P.length / 3).map((_, i) => i), find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, grp = new Map();
+      for (const t of roofT) { par[find(I[t])] = find(I[t + 1]); par[find(I[t + 1])] = find(I[t + 2]); }
+      for (const t of roofT) { const k = find(I[t]); if (!grp.has(k)) grp.set(k, new Map()); const ed = grp.get(k); for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a; ed.set(key, (ed.get(key) || 0) + 1); } }
+      const rt = (a, b, c, r, H) => { for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); fa.push(p[0], p[2], 0, H); ra.push(r, 0); } };
+      for (const ed of grp.values()) { const nb = new Map(); for (const [key, cnt] of ed) if (cnt === 1) { const [a, b] = key.split(',').map(Number); (nb.get(a) || nb.set(a, []).get(a)).push(b); (nb.get(b) || nb.set(b, []).get(b)).push(a); }
+        if (nb.size < 3 || nb.size > 8 || [...nb.values()].some(v => v.length !== 2)) continue;
+        const i0 = nb.keys().next().value, r = A[i0 * 4 + 2], H = A[i0 * 4 + 1]; if (!(frac(r * 3.7) >= .62 && H <= 13)) continue;
+        const loop = [i0]; let prev = -1, cur = i0; for (let s = 0; s < nb.size - 1; s++) { const nx = nb.get(cur)[0] === prev ? nb.get(cur)[1] : nb.get(cur)[0]; prev = cur; cur = nx; loop.push(cur); }
+        const y = P[i0 * 3 + 1], L = loop.map(i => [P[i * 3], P[i * 3 + 2]]), m = L.length, cx = L.reduce((s, p) => s + p[0], 0) / m, cz = L.reduce((s, p) => s + p[1], 0) / m; let sg = 0, ok = true, reach = 1e9;
+        for (let i = 0; i < m; i++) { const a = L[i], b = L[(i + 1) % m], c = L[(i + 2) % m], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(cr) > .05) { if (sg && Math.sign(cr) !== sg) ok = false; sg = Math.sign(cr); }
+          const ex = b[0] - a[0], ez = b[1] - a[1]; reach = Math.min(reach, Math.abs((cx - a[0]) * ez - (cz - a[1]) * ex) / (Math.hypot(ex, ez) || 1)); }
+        if (!ok || reach < 1.5) continue;
+        const E = L.map(p => { const dx = p[0] - cx, dz = p[1] - cz, dd = Math.hypot(dx, dz) || 1; return [p[0] + dx / dd * .55, y - .05, p[1] + dz / dd * .55]; }), up = Math.min(3.4, reach * .62);           // the eaves stand out a little
+        let top = [[cx, y + up, cz], [cx, y + up, cz]], at = [0, 0, 0, 0];
+        if (m === 4) { const mid = (a, b) => [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2], m0 = mid(E[0], E[1]), m1 = mid(E[1], E[2]), m2 = mid(E[2], E[3]), m3 = mid(E[3], E[0]), l02 = Math.hypot(m2[0] - m0[0], m2[1] - m0[1]), l13 = Math.hypot(m3[0] - m1[0], m3[1] - m1[1]);
+          const [pa, pb, ln, sh, sw] = l02 >= l13 ? [m0, m2, l02, l13, 0] : [m1, m3, l13, l02, 1], k = Math.min(.5, sh * .5 / ln);
+          if (ln - sh > 1) { const A0 = [pa[0] + (pb[0] - pa[0]) * k, y + up, pa[1] + (pb[1] - pa[1]) * k], B0 = [pb[0] + (pa[0] - pb[0]) * k, y + up, pb[1] + (pa[1] - pb[1]) * k]; top = [A0, B0]; at = sw ? [0, 0, 1, 1] : [0, 1, 1, 0]; } }      // which end of the ridge each corner runs to
+        for (let i = 0; i < m; i++) { const j = (i + 1) % m, ta = top[m === 4 ? at[i] : 0], tb = top[m === 4 ? at[j] : 0]; rt(E[i], E[j], tb, r, H); if (ta !== tb) rt(E[i], tb, ta, r, H); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fa, 4)); g.setAttribute('aR', new THREE.Float32BufferAttribute(ra, 2)); g.computeVertexNormals();
     { const T = d.terrain.pos, gs = [...new Set(T.filter((_, i) => i % 3 === 0))].sort((a, b) => a - b), hm = new Map(); for (let i = 0; i < T.length; i += 3) hm.set(T[i] + ',' + T[i + 2], T[i + 1]);          // trees wherever no building stands; the terrain is a square grid
       const gy = (x, z) => { let i = 0, j = 0; while (i < gs.length - 2 && gs[i + 1] < x) i++; while (j < gs.length - 2 && gs[j + 1] < z) j++; const fx = (x - gs[i]) / (gs[i + 1] - gs[i]), fz = (z - gs[j]) / (gs[j + 1] - gs[j]), h = (a, b) => hm.get(gs[a] + ',' + gs[b]) || 0; return (h(i, j) * (1 - fx) + h(i + 1, j) * fx) * (1 - fz) + (h(i, j + 1) * (1 - fx) + h(i + 1, j + 1) * fx) * fz; };
-      const spots = []; for (let gx = -40; gx < 40; gx++) for (let gz = -40; gz < 40; gz++) { const hh = frac(Math.sin(gx * 127.1 + gz * 311.7) * 43758.5); if (hh < .42 && !occ.has(gx + ',' + gz)) spots.push([gx * 6 + 3 + (hh * 37 % 1 - .5) * 4, gz * 6 + 3 + (hh * 91 % 1 - .5) * 4, 2.3 + hh * 6]); }
+      const spots = []; for (let gx = -40; gx < 40; gx++) for (let gz = -40; gz < 40; gz++) { const hh = frac(Math.sin(gx * 127.1 + gz * 311.7) * 43758.5), x = gx * 6 + 3 + (hh * 37 % 1 - .5) * 4, z = gz * 6 + 3 + (hh * 91 % 1 - .5) * 4; if (occ.has(gx + ',' + gz) || roadNear(x, z)) continue; if (inGreen(x, z) ? hh < .8 : hh < .3) spots.push([x, z, 2.3 + hh * 6]); }      // thick in the parks, thin in the yards, none on the streets
+      if (zm) for (let i = 0; i < zm.agac.length; i += 2) spots.push([zm.agac[i], zm.agac[i + 1], 3.2 + frac(zm.agac[i] * 7.3) * 2.5]);                                                                                    // and every tree the map knows by itself
       const trees = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x4d7a41, roughness: 1, flatShading: true }), spots.length), M = new THREE.Matrix4();
       spots.forEach((q, i) => { M.makeScale(q[2], q[2] * 1.25, q[2]); M.setPosition(q[0], gy(q[0], q[1]) + q[2] * .9, q[1]); trees.setMatrixAt(i, M); trees.setColorAt(i, new THREE.Color().setHSL(.27 + (q[2] % 1) * .06, .42, .33 + (q[2] * 7 % 1) * .12)); }); trees.castShadow = trees.receiveShadow = true; model.add(trees); }
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -1086,7 +1118,7 @@ const PANEL = {
   b3: '<h1>And I teach it.</h1><p>I am a SYNCHRO 4D instructor for the Jeddah Tower project, for an engineering team of 60 to 70 people.</p>',
   s1: '<h1>Tennis serve analysis</h1><p>I film a serve with a phone. A computer vision tool I wrote tracks the ball and the body and measures the serve. The screen shows what it drew on my own serve.</p><div class="stats"><div><b>152</b><span>km/h</span></div><div><b>3.02</b><span>m contact height</span></div><div><b>923</b><span>ms toss to contact</span></div></div><small>The flight drawn over the court is what the tool fitted to this video.</small>',
   s2: '<h1>Behind one of these windows there is an app.</h1>',
-  s3: '<h1>Site context model</h1><p>Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades are drawn on for display. Terrain: Copernicus GLO-30. Buildings © OpenStreetMap contributors.</small>'
+  s3: '<h1>Site context model</h1><p>Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades and roofs are drawn on for display. Terrain: Copernicus GLO-30. Buildings, streets and green © OpenStreetMap contributors.</small>'
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TEN = { p: V(4, ROOF + 6.4, 25), l: V(3.2, ROOF + 4.6, 0), sw: .3 }, SITE = { p: V(MQ.x + 30, 22, MQ.z + 34), l: V(MQ.x, 3, MQ.z), sw: .5 };

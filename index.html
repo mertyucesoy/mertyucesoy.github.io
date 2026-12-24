@@ -936,23 +936,39 @@ fetch('data/moda.json').then(r => r.json()).then(d => {
   const mk = (part, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(part.pos, 3)); g.setIndex(part.idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; model.add(m); };
   mk(d.terrain, new THREE.MeshStandardMaterial({ color: 0x6f665e, roughness: 1, side: THREE.DoubleSide }));
   { // the buildings keep the tool's footprints and heights; the facades are drawn on for display. Every wall knows its own length and its building's height, so the windows sit on the floors and never run over a corner
-    const B = d.buildings, P = B.pos, A = B.att, I = B.idx, n = I.length, pos = new Float32Array(n * 3), fa = new Float32Array(n * 4), ra = new Float32Array(n * 2);
+    const B = d.buildings, P = B.pos, A = B.att, I = B.idx, n = I.length, pos = [], fa = [], ra = [], occ = new Set(), frac = x => x - Math.floor(x);
+    const tri = (a, b, c, r, H) => { for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); fa.push(0, H - .1, 0, H); ra.push(r, 1); } };                 // extras (parapets, chimneys): wall colour, no windows
+    const boxAt = (x, y, z, w, h, r, H) => { const y1 = y + h, c = [[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]];
+      for (let k = 0; k < 4; k++) { const p = c[k], q = c[(k + 1) % 4]; tri([p[0], y, p[1]], [q[0], y, q[1]], [q[0], y1, q[1]], r, H); tri([p[0], y, p[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], r, H); }
+      tri([c[0][0], y1, c[0][1]], [c[1][0], y1, c[1][1]], [c[2][0], y1, c[2][1]], r, H); tri([c[0][0], y1, c[0][1]], [c[2][0], y1, c[2][1]], [c[3][0], y1, c[3][1]], r, H); };
     for (let t = 0; t < n; t += 3) { const q = [0, 1, 2].map(k => { const i = I[t + k]; return [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], A[i * 4], A[i * 4 + 1], A[i * 4 + 2]]; });
       const ux = q[1][0] - q[0][0], uy = q[1][1] - q[0][1], uz = q[1][2] - q[0][2], vx = q[2][0] - q[0][0], vy = q[2][1] - q[0][1], vz = q[2][2] - q[0][2];
-      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, wall = Math.abs(ny) < .3 * Math.hypot(nx, ny, nz);
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, wall = Math.abs(ny) < .3 * Math.hypot(nx, ny, nz), r = q[0][5], H = q[0][4], flat = !(frac(r * 3.7) >= .62 && H <= 13);
       let tx = 0, tz = 0, L = 0; if (wall) for (const a of q) for (const b of q) { const dd = Math.hypot(a[0] - b[0], a[2] - b[2]); if (dd > L) { L = dd; tx = (b[0] - a[0]) / dd; tz = (b[2] - a[2]) / dd; } }
       const us = q.map(a => a[0] * tx + a[2] * tz), u0 = Math.min(us[0], us[1], us[2]);
-      q.forEach((a, k) => { const j = t + k; pos.set([a[0], a[1], a[2]], j * 3); fa.set([us[k] - u0, a[1] - a[3], L, a[4]], j * 4); ra.set([a[5], wall ? 1 : 0], j * 2); }); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.BufferAttribute(fa, 4)); g.setAttribute('aR', new THREE.BufferAttribute(ra, 2)); g.computeVertexNormals();
+      q.forEach((a, k) => { pos.push(a[0], a[1], a[2]); fa.push(wall ? us[k] - u0 : a[0], wall ? a[1] - a[3] : a[2], L, a[4]); ra.push(a[5], wall ? 1 : 0); });
+      if (wall && flat) { const top = q.filter(a => a[1] - a[3] > a[4] - .05); if (top.length === 2) { const a = top[0], b = top[1], y = a[1], y1 = y + .75; tri([a[0], y, a[2]], [b[0], y, b[2]], [b[0], y1, b[2]], r, H); tri([a[0], y, a[2]], [b[0], y1, b[2]], [a[0], y1, a[2]], r, H); } }      // a parapet round every flat roof
+      if (!wall) { const xs = q.map(a => a[0]), zs = q.map(a => a[2]); for (let gx = Math.floor(Math.min(...xs) / 6) - 1; gx <= Math.floor(Math.max(...xs) / 6) + 1; gx++) for (let gz = Math.floor(Math.min(...zs) / 6) - 1; gz <= Math.floor(Math.max(...zs) / 6) + 1; gz++) occ.add(gx + ',' + gz);
+        const cx = (xs[0] + xs[1] + xs[2]) / 3, cz = (zs[0] + zs[1] + zs[2]) / 3, hh = frac(Math.sin(cx * 12.9 + cz * 78.2) * 43758.5);
+        if (Math.hypot(nx, ny, nz) > 90 && hh < .55) hh < .17 && flat ? boxAt(cx, q[0][1], cz, 1.7, 2.6, r, H) : boxAt(cx, q[0][1], cz, .65, 1.9, r, H); } }                                                         // a stair head or a chimney on the bigger roofs
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fa, 4)); g.setAttribute('aR', new THREE.Float32BufferAttribute(ra, 2)); g.computeVertexNormals();
+    { const T = d.terrain.pos, gs = [...new Set(T.filter((_, i) => i % 3 === 0))].sort((a, b) => a - b), hm = new Map(); for (let i = 0; i < T.length; i += 3) hm.set(T[i] + ',' + T[i + 2], T[i + 1]);          // trees wherever no building stands; the terrain is a square grid
+      const gy = (x, z) => { let i = 0, j = 0; while (i < gs.length - 2 && gs[i + 1] < x) i++; while (j < gs.length - 2 && gs[j + 1] < z) j++; const fx = (x - gs[i]) / (gs[i + 1] - gs[i]), fz = (z - gs[j]) / (gs[j + 1] - gs[j]), h = (a, b) => hm.get(gs[a] + ',' + gs[b]) || 0; return (h(i, j) * (1 - fx) + h(i + 1, j) * fx) * (1 - fz) + (h(i, j + 1) * (1 - fx) + h(i + 1, j + 1) * fx) * fz; };
+      const spots = []; for (let gx = -40; gx < 40; gx++) for (let gz = -40; gz < 40; gz++) { const hh = frac(Math.sin(gx * 127.1 + gz * 311.7) * 43758.5); if (hh < .42 && !occ.has(gx + ',' + gz)) spots.push([gx * 6 + 3 + (hh * 37 % 1 - .5) * 4, gz * 6 + 3 + (hh * 91 % 1 - .5) * 4, 2.3 + hh * 6]); }
+      const trees = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x4d7a41, roughness: 1, flatShading: true }), spots.length), M = new THREE.Matrix4();
+      spots.forEach((q, i) => { M.makeScale(q[2], q[2] * 1.25, q[2]); M.setPosition(q[0], gy(q[0], q[1]) + q[2] * .9, q[1]); trees.setMatrixAt(i, M); trees.setColorAt(i, new THREE.Color().setHSL(.27 + (q[2] % 1) * .06, .42, .33 + (q[2] * 7 % 1) * .12)); }); trees.castShadow = trees.receiveShadow = true; model.add(trees); }
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     mat.onBeforeCompile = sh => {
       sh.vertexShader = 'attribute vec4 aF; attribute vec2 aR; varying vec4 vF; varying vec2 vR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = aF; vR = aR;');
       sh.fragmentShader = `varying vec4 vF; varying vec2 vR; float fcGloss, fcLit;
         float fcBox(float x, float hw, float w) { return smoothstep(hw + w, hw - w, abs(x)); }
         float fcHash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-        vec3 fcPal(float r) { float k = floor(fract(r * 13.7) * 6.); return k < 1. ? vec3(.80, .72, .58) : k < 2. ? vec3(.84, .76, .50) : k < 3. ? vec3(.70, .70, .68) : k < 4. ? vec3(.80, .60, .54) : k < 5. ? vec3(.86, .84, .78) : vec3(.60, .68, .66); }
+        vec3 fcPal(float r) { float k = floor(fract(r * 13.7) * 6.); return k < 1. ? vec3(.92, .80, .58) : k < 2. ? vec3(.95, .82, .42) : k < 3. ? vec3(.80, .80, .78) : k < 4. ? vec3(.92, .58, .48) : k < 5. ? vec3(.97, .94, .86) : vec3(.58, .76, .72); }
         vec3 fcFacade() { float r = vR.x, H = max(vF.w, 1.), L = vF.z; fcGloss = 0.; fcLit = 0.;
-          if (vR.y < .5) return mix(vec3(.36, .35, .34), vec3(.52, .24, .17), step(.62, fract(r * 3.7)) * step(H, 13.));            // the roof: felt, or tile on the low houses
+          if (vR.y < .5) { float hv = fcHash(vec3(r * 17., 3., 1.)); vec3 rc;                                                                                       // the roof: tile on the low houses, felt, screed or a terrace on the rest
+            if (fract(r * 3.7) >= .62 && H <= 13.) rc = mix(vec3(.62, .24, .14), vec3(.78, .38, .24), hv) * mix(1., .84 + .16 * step(.5, fract((vF.x + vF.y) * .6)), smoothstep(.8, .25, fwidth(vF.x) + fwidth(vF.y)));
+            else rc = hv < .5 ? mix(vec3(.26, .26, .27), vec3(.44, .43, .42), hv * 2.) : hv < .8 ? vec3(.60, .57, .52) : vec3(.40, .25, .20);
+            return rc; }
           vec3 wallC = fcPal(r), c = wallC; float nf = max(1., floor(H / 3. + .5)), fh = H / nf, fl = floor(vF.y / fh), fv = vF.y / fh - fl, wv = fwidth(vF.y / fh), nb = floor(L / 2.7 + .35);
           c *= 1. - .1 * fcBox(fv - .015, .03, wv) * step(.5, fl);                                                                       // a line at every floor
           c *= 1. + .1 * smoothstep(.45 + wv * fh, .35, H - vF.y);                                                                       // the cornice
@@ -1144,7 +1160,7 @@ function frame(now) {
   const tod = sm(cl((g - .16) / .6));                    // blue hour while it is built, night by the end
   skyMat.uniforms.tod.value = tod; skyMat.uniforms.tm.value = time; skyDome.position.copy(camera.position);
   if (inside) { scene.fog.color.setRGB(0, 0, 0); scene.fog.density = .011; } else { scene.fog.color.setRGB(.58 - .52 * tod, .4 - .32 * tod, .33 - .19 * tod); scene.fog.density = .0027; }
-  sun.intensity = 3.4 * (1 - tod * .88); hemi.intensity = .9 - .15 * tod; sun.color.setRGB(1 - .55 * tod, .434 + .12 * tod, .168 + .83 * tod); hemi.color.setRGB(.219 - .1 * tod, .305 - .1 * tod, .578 - .1 * tod); hemi.groundColor.setRGB(.023 + .03 * tod, .018 + .012 * tod, .014); halo.material.opacity = .45 * tod; mqLight.intensity = 330 * tod; courtLight.intensity = 130 * tod * (court.visible ? 1 : 0);
+  sun.intensity = 3.4 * (1 - tod * .88); hemi.intensity = .9 - .15 * tod; sun.color.setRGB(1 - .55 * tod, .434 + .12 * tod, .168 + .83 * tod); hemi.color.setRGB(.219 - .1 * tod, .305 - .1 * tod, .578 - .1 * tod); hemi.groundColor.setRGB(.023 + .03 * tod, .018 + .012 * tod, .014); halo.material.opacity = .45 * tod; mqLight.intensity = 520 * tod; courtLight.intensity = 130 * tod * (court.visible ? 1 : 0);
   for (const m of litMats) m.emissiveIntensity = .9 + 1.3 * tod;
   lampU.uLamp.value = 3 + 6 * tod; pools.material.opacity = .05 + .1 * tod; beams.material.opacity = .05 + .16 * tod; skyLamp.opacity = tod * (.25 + .75 * Math.max(0, Math.sin(time * 2.6)));
   if (!inside && time > envAt && (envTod < 0 || Math.abs(tod - envTod) > .12)) { envTod = tod; envAt = time + .6; refreshEnv(); }

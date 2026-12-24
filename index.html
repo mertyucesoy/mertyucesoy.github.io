@@ -935,9 +935,46 @@ fetch('data/moda.json').then(r => r.json()).then(d => {
   const model = new THREE.Group(); model.scale.setScalar(MS); model.position.y = 1.4; maq.add(model);
   const mk = (part, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(part.pos, 3)); g.setIndex(part.idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; model.add(m); };
   mk(d.terrain, new THREE.MeshStandardMaterial({ color: 0x6f665e, roughness: 1, side: THREE.DoubleSide }));
-  mk(d.buildings, new THREE.MeshStandardMaterial({ color: 0xefe8dc, roughness: .85, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  { // the buildings keep the tool's footprints and heights; the facades are drawn on for display. Every wall knows its own length and its building's height, so the windows sit on the floors and never run over a corner
+    const B = d.buildings, P = B.pos, A = B.att, I = B.idx, n = I.length, pos = new Float32Array(n * 3), fa = new Float32Array(n * 4), ra = new Float32Array(n * 2);
+    for (let t = 0; t < n; t += 3) { const q = [0, 1, 2].map(k => { const i = I[t + k]; return [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], A[i * 4], A[i * 4 + 1], A[i * 4 + 2]]; });
+      const ux = q[1][0] - q[0][0], uy = q[1][1] - q[0][1], uz = q[1][2] - q[0][2], vx = q[2][0] - q[0][0], vy = q[2][1] - q[0][1], vz = q[2][2] - q[0][2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, wall = Math.abs(ny) < .3 * Math.hypot(nx, ny, nz);
+      let tx = 0, tz = 0, L = 0; if (wall) for (const a of q) for (const b of q) { const dd = Math.hypot(a[0] - b[0], a[2] - b[2]); if (dd > L) { L = dd; tx = (b[0] - a[0]) / dd; tz = (b[2] - a[2]) / dd; } }
+      const us = q.map(a => a[0] * tx + a[2] * tz), u0 = Math.min(us[0], us[1], us[2]);
+      q.forEach((a, k) => { const j = t + k; pos.set([a[0], a[1], a[2]], j * 3); fa.set([us[k] - u0, a[1] - a[3], L, a[4]], j * 4); ra.set([a[5], wall ? 1 : 0], j * 2); }); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.BufferAttribute(fa, 4)); g.setAttribute('aR', new THREE.BufferAttribute(ra, 2)); g.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    mat.onBeforeCompile = sh => {
+      sh.vertexShader = 'attribute vec4 aF; attribute vec2 aR; varying vec4 vF; varying vec2 vR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = aF; vR = aR;');
+      sh.fragmentShader = `varying vec4 vF; varying vec2 vR; float fcGloss, fcLit;
+        float fcBox(float x, float hw, float w) { return smoothstep(hw + w, hw - w, abs(x)); }
+        float fcHash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        vec3 fcPal(float r) { float k = floor(fract(r * 13.7) * 6.); return k < 1. ? vec3(.80, .72, .58) : k < 2. ? vec3(.84, .76, .50) : k < 3. ? vec3(.70, .70, .68) : k < 4. ? vec3(.80, .60, .54) : k < 5. ? vec3(.86, .84, .78) : vec3(.60, .68, .66); }
+        vec3 fcFacade() { float r = vR.x, H = max(vF.w, 1.), L = vF.z; fcGloss = 0.; fcLit = 0.;
+          if (vR.y < .5) return mix(vec3(.36, .35, .34), vec3(.52, .24, .17), step(.62, fract(r * 3.7)) * step(H, 13.));            // the roof: felt, or tile on the low houses
+          vec3 wallC = fcPal(r), c = wallC; float nf = max(1., floor(H / 3. + .5)), fh = H / nf, fl = floor(vF.y / fh), fv = vF.y / fh - fl, wv = fwidth(vF.y / fh), nb = floor(L / 2.7 + .35);
+          c *= 1. - .1 * fcBox(fv - .015, .03, wv) * step(.5, fl);                                                                       // a line at every floor
+          c *= 1. + .1 * smoothstep(.45 + wv * fh, .35, H - vF.y);                                                                       // the cornice
+          if (nb >= 1.) { float cw = L / nb, bi = floor(vF.x / cw), bu = vF.x / cw - bi - .5, wu = fwidth(vF.x / cw), h1 = fcHash(vec3(bi, fl, r * 91.)), h2 = fcHash(vec3(bi, 7., r * 53.)), hw = min(.36, .62 / cw);
+            bool shop = fl < .5 && fract(r * 7.31) > .45 && H > 7.;
+            if (shop) { float gl = fcBox(bu, .43, wu) * fcBox(fv - .37, .37, wv), aw = fcBox(bu, .47, wu) * fcBox(fv - .8, .07, wv);
+              c = mix(c, vec3(.05, .06, .07), gl); fcGloss = gl; fcLit = gl * step(.55, h1) * .5;
+              vec3 ac = h2 < .33 ? vec3(.50, .10, .08) : h2 < .66 ? vec3(.10, .16, .34) : vec3(.10, .32, .18); c = mix(c, mix(ac, vec3(.85), step(.5, fract(vF.x * 2.2))), aw); if (aw > .5) fcGloss = 0.; }
+            else { bool door = h2 > .5 && H > 5. && fl > .5; float lo = door ? .1 : .34, mid = (lo + .84) * .5, hh = (.84 - lo) * .5;
+              float fr = fcBox(bu, hw + .035, wu) * fcBox(fv - mid, hh + .03, wv), wn = fcBox(bu, hw, wu) * fcBox(fv - mid, hh, wv);
+              c = mix(c, wallC * 1.22, fr); c = mix(c, vec3(.06, .08, .10), wn); c = mix(c, vec3(.78), wn * (fcBox(bu, .012, wu * .6) + fcBox(fv - mid - hh * .45, .012, wv * .6)) * .8);     // the frame, the glass, the bars
+              fcGloss = wn; fcLit = wn * step(.87, h1);
+              if (door) { float sl = fcBox(bu, hw + .13, wu) * fcBox(fv - .07, .035, wv), rl = fcBox(bu, hw + .13, wu) * fcBox(fv - .24, .13, wv) * (.45 + .55 * step(.5, fract(vF.x * 7.)));   // the balcony: a slab and iron rails
+                c = mix(c, vec3(.05), rl * .85); c = mix(c, wallC * 1.15, sl); if (rl + sl > .4) { fcGloss = 0.; fcLit = 0.; } } } }
+          return c; }
+        ` + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= fcFacade();')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .12, fcGloss);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1., .72, .38) * fcLit * 1.4;'); };
+    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; model.add(m); }
   const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(d.buildings.edges, 3));
-  model.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x3a3330, transparent: true, opacity: .45 })));
+  model.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x3a3330, transparent: true, opacity: .28 })));
 }).catch(() => {});
 const siteSpots = [[-26.2, -22], [26, 22]].map(q => { const l = new THREE.SpotLight(0xffe2bd, 0, 110, .72, .7, 2); l.position.set(q[0], 8.1, q[1]); l.target.position.set(0, 14, 0); scene.add(l, l.target); return l; });      // two of the four masts on the hoarding light the frame from opposite corners; they throw no shadow
 const mqLight = new THREE.SpotLight(0xffe0b8, 0, 90, .85, .7, 1.6); mqLight.position.set(MQ.x + 12, 34, MQ.z + 14); mqLight.target.position.copy(MQ); scene.add(mqLight, mqLight.target);
@@ -1033,7 +1070,7 @@ const PANEL = {
   b3: '<h1>And I teach it.</h1><p>I am a SYNCHRO 4D instructor for the Jeddah Tower project, for an engineering team of 60 to 70 people.</p>',
   s1: '<h1>Tennis serve analysis</h1><p>I film a serve with a phone. A computer vision tool I wrote tracks the ball and the body and measures the serve. The screen shows what it drew on my own serve.</p><div class="stats"><div><b>152</b><span>km/h</span></div><div><b>3.02</b><span>m contact height</span></div><div><b>923</b><span>ms toss to contact</span></div></div><small>The flight drawn over the court is what the tool fitted to this video.</small>',
   s2: '<h1>Behind one of these windows there is an app.</h1>',
-  s3: '<h1>Site context model</h1><p>Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>This model is the tool\'s real output for Moda, Istanbul, shown small. Terrain: Copernicus GLO-30. Buildings © OpenStreetMap contributors.</small>'
+  s3: '<h1>Site context model</h1><p>Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades are drawn on for display. Terrain: Copernicus GLO-30. Buildings © OpenStreetMap contributors.</small>'
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TEN = { p: V(4, ROOF + 6.4, 25), l: V(3.2, ROOF + 4.6, 0), sw: .3 }, SITE = { p: V(MQ.x + 30, 22, MQ.z + 34), l: V(MQ.x, 3, MQ.z), sw: .5 };

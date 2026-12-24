@@ -147,6 +147,10 @@
   .cols { display:grid; grid-template-columns:1.1fr 1.1fr .8fr; gap:50px; padding-bottom:110px; } .cols h3 { font-size:22px; font-weight:550; letter-spacing:-.02em; margin-bottom:10px; } .cols p { font-size:16px; }
   footer { max-width:1120px; margin:0 auto; padding:22px 30px 34px; border-top:1px solid var(--line); font-size:12.5px; color:var(--mute); }
   .mail { color:var(--ink); text-decoration:none; border-bottom:1px solid rgba(236,231,222,.45); padding-bottom:2px; } .mail:hover { border-color:var(--ink); }
+.soc { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; margin:14px 0 0 -11px; border-radius:50%; color:var(--ink); transition:background .3s ease; }
+.soc svg { width:22px; height:22px; transition:transform .5s ease; }
+.soc:hover, .soc:focus-visible { background:rgba(236,231,222,.14); }
+.soc:hover svg { transform:scale(1.12); }
 
   @media (max-height:500px) { .vg { background:linear-gradient(90deg, rgba(6,8,12,.88) 0%, rgba(6,8,12,.55) 42%, rgba(6,8,12,0) 72%); } }
   #try { left:0; top:0; z-index:3; display:flex; align-items:flex-end; justify-content:center; padding:0; border:0; border-radius:24px; background:none; color:inherit; font:inherit; cursor:pointer; opacity:0; visibility:hidden; transition:opacity .35s, visibility .35s; -webkit-tap-highlight-color:transparent; }
@@ -204,7 +208,7 @@
   <section class="cols" id="work">
     <div><h3>BIM/VDC Engineer</h3><p>Nika BIM &amp; Digital Construction, Istanbul, since September 2025.</p><small>BSc Civil Engineering, Yıldız Technical University, 2025.</small></div>
     <div><h3>Tennis court booking app</h3><p>A booking app I built for the courts of Dikili Municipality. The municipality used it until they moved to another system.</p></div>
-    <div id="contact"><h3>Contact</h3><p><a class="mail" href="mailto:yucesoy.mert00@gmail.com">yucesoy.mert00@gmail.com</a></p><p style="margin-top:8px">Istanbul, Turkey</p></div>
+    <div id="contact"><h3>Contact</h3><p><a class="mail" href="mailto:yucesoy.mert00@gmail.com">yucesoy.mert00@gmail.com</a></p><p style="margin-top:8px">Istanbul, Turkey</p><a class="soc" href="https://www.linkedin.com/in/mert-yucesoy/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="4.6" r="2.3"/><path d="M10 9h3.8v1.7c.6-1.1 2-2 3.9-2 3.1 0 4.3 2 4.3 5.3V21h-4v-6.2c0-1.6-.5-2.6-1.9-2.6s-2.1 1-2.1 2.6V21h-4z"/></svg></a></div>
   </section>
   <footer>Client work is not shown on this site.</footer>
 </main>

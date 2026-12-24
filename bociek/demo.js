@@ -38,6 +38,8 @@
   css.textContent = '#demoCap{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);max-width:calc(100% - 28px);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 11px;border-radius:999px;background:rgba(20,20,26,.94);color:#fff;font:600 15px/1.25 Figtree,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.28);pointer-events:none}#demoCap[hidden]{display:none}#demoCap svg{flex:none;opacity:.7}li:has(>#installState),#installRow{display:none!important}html,body{overscroll-behavior:contain}';
   document.head.appendChild(css);
 
+  // Demo İngilizce açılır. Bu tarayıcıda demonun Türkçe günlerinden kalmış bir kayıt varsa dili bir kez İngilizceye çevirir; sonra Ayarlar'dan seçilen dil kalır.
+  try { const K = 'lehce-telaffuz.v1', F = 'bociek-demo.en', raw = localStorage.getItem(K); if (raw && !localStorage.getItem(F)) { const o = JSON.parse(raw); if (o && o.lang !== 'en') { o.lang = 'en'; localStorage.setItem(K, JSON.stringify(o)); } } localStorage.setItem(F, '1'); } catch (e) {}
   // Sitedeki telefonun ekranı açık temada; demo da ilk açılışta öyle başlar (Ayarlar'dan değiştirilebilir)
   try { if (!localStorage.getItem('lehce-telaffuz.v1')) document.documentElement.dataset.theme = 'light'; } catch (e) {}
   addEventListener('DOMContentLoaded', () => { try { if (FIRST_RUN && state.theme === 'system') { state.theme = 'light'; applyTheme(); } } catch (e) {} });

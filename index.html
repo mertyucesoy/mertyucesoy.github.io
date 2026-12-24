@@ -921,16 +921,13 @@ const ballTex = (() => { const c = document.createElement('canvas'); c.width = 2
   for (let i = 0; i < 1400; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.1)' : 'rgba(70,90,0,.12)'; g.fillRect(rnd() * 256, rnd() * 128, 1.5, 1.5); }                       // felt
   g.strokeStyle = '#f4f3ea'; g.lineWidth = 6; g.beginPath(); for (let x = 0; x <= 256; x += 4) { const y = 64 + 36 * Math.sin(x / 256 * Math.PI * 4); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();   // the seam
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-let heroBall = null; const HB = new THREE.Vector3();
 const ball = new THREE.Mesh(new THREE.SphereGeometry(.12, 28, 18), new THREE.MeshStandardMaterial({ map: ballTex, roughness: .95, emissive: 0xffffff, emissiveMap: ballTex, emissiveIntensity: 1.25 })); ball.visible = false; court.add(ball);
 loadModel('ball', sc => { const b = takePart(sc, 'TennisBall', false); b.scale.setScalar(.12 / .0335);      // the ball modelled in Blender: the real seam curve cut into the felt. Until it arrives, and if it never does, the plain sphere flies
   b.traverse(m => { if (!m.isMesh) return; const felt = m.material.name === 'BallFelt', c = new THREE.Color(felt ? 0xcfe63a : 0xf4f3ea);
     m.material = new THREE.MeshStandardMaterial({ color: c, roughness: felt ? 1 : .8, emissive: c, emissiveIntensity: felt ? .55 : .45 });
     if (felt) m.material.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vOp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOp = position;');      // the nap of the felt: a fine speckle that turns with the ball
-      sh.fragmentShader = 'varying vec3 vOp; float bNap;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n bNap = .84 + .32 * fract(sin(dot(floor(vOp * 1500.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= bNap;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= bNap;'); }; });
-  ball.material.visible = false; ball.add(b);
-  heroBall = b.clone(); heroBall.traverse(m => { if (!m.isMesh) return; const src = m.material; m.material = src.clone(); m.material.onBeforeCompile = src.onBeforeCompile; m.material.emissiveIntensity = .2; m.castShadow = m.receiveShadow = false; });      // the same ball once more, for the moment it passes right in front of the camera: lit by the scene, so the seam and the nap can be seen
-  heroBall.visible = false; scene.add(heroBall); });
+      sh.fragmentShader = 'varying vec3 vOp; float bNap;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n bNap = .84 + .32 * fract(sin(dot(floor(vOp * 2400.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= bNap;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= bNap;'); }; });
+  ball.material.visible = false; ball.add(b); });
 const ballShade = new THREE.Mesh(new THREE.CircleGeometry(.3, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0x000000, transparent: true, opacity: .5, depthWrite: false })); ballShade.visible = false; court.add(ballShade);
 const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.4), transparent: true, opacity: .9 })); trail.frustumCulled = false; court.add(trail);
 let serve = null;
@@ -1215,10 +1212,6 @@ function frame(now) {
     const my = (.5 + .43 * sm(cl((e - .5) / .5))) * d * Math.tan(camera.fov * Math.PI / 360), mx = my * camera.aspect, tx = sx + (HERO.ex - sx) * a, ty = sy + (HERO.ey - sy) * a;      // a plain zoom: the letter never gets nearer the edge than this
     cp.set(Math.min(sx + mx, Math.max(sx - mx, tx)), Math.min(sy + my, Math.max(sy - my, ty)), HZ + d); cl2.set(cp.x, cp.y, HZ); }
   camera.position.copy(cp); camera.lookAt(cl2);
-  if (heroBall) { const w = s === 1 && !reduce ? cl((u - .03) / .4) : 0; heroBall.visible = w > 0 && w < 1;      // on the way over to the court the ball crosses the frame close up, turning, then flies on ahead
-    if (heroBall.visible) { const nar = Math.min(1, camera.aspect / 1.5), far = Math.pow(cl((w - .5) / .5), 2.2), z0 = .78 + .8 * (1 - nar);
-      HB.set((-.5 + .8 * sm(cl(w / .55))) * nar * (1 + far * 7), -.13 + .2 * w + far * 5, -(z0 + far * 46)); camera.updateMatrixWorld(); heroBall.position.copy(camera.localToWorld(HB));
-      heroBall.scale.setScalar(.12 / .0335 * sm(cl(w / .07))); heroBall.rotation.set(time * .9, time * 1.3, .4); } }
 
   const tod = sm(cl((g - .16) / .6));                    // blue hour while it is built, night by the end
   skyMat.uniforms.tod.value = tod; skyMat.uniforms.tm.value = time; skyDome.position.copy(camera.position);

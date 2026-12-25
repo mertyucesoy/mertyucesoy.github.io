@@ -1134,15 +1134,16 @@ function stage(p) { const deckY = .4 + FH * Math.max(0, Math.min(F, Math.floor((
 }
 const $ = id => document.getElementById(id);
 const sm = t => t * t * (3 - 2 * t), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const B = .235, CUT = [B, .47, .76, 1];
+const B = .235, CUT = [B, .46, .71, 1], ORDER = [0, 3, 1, 2];      /* after the building: the site context model, then what I do outside construction: tennis, then the app */
 const PANEL = {
   b0: '<h1 class="big">I build things with construction data and AI.</h1>',
   b1: '<h1>The model, on a timeline.</h1><p>I am a BIM/VDC engineer at Nika in Istanbul. I link the building model to the programme in SYNCHRO 4D, so the team can watch the sequence before anyone builds it.</p>',
   b2: '<h1>What is built, and what it costs.</h1><p>On a site in Luxembourg for the European Investment Bank I do the 5D work in BEXEL Manager: I track progress from 360° site captures and prepare the progress and cost reports.</p>',
   b3: '<h1>And I teach it.</h1><p>I am a SYNCHRO 4D instructor for the Jeddah Tower project, for an engineering team of 60 to 70 people.</p>',
+  s1a: '<h1 class="big">Outside construction, I build what I am curious about.</h1><p>Computer vision for my tennis serve, and an app for learning Polish.</p>',
   s1: '<h1>Tennis serve analysis</h1><p>I film a serve with a phone. A computer vision tool I wrote tracks the ball and the body and measures the serve. The screen shows what it drew on my own serve.</p><div class="stats"><div><b>152</b><span>km/h</span></div><div><b>3.02</b><span>m contact height</span></div><div><b>923</b><span>ms toss to contact</span></div></div><small>The flight drawn over the court is what the tool fitted to this video.</small>',
   s2: '<h1>Behind one of these windows there is an app.</h1>',
-  s3: '<h1>Site context model</h1><p>Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades and roofs are drawn on for display. Terrain: Copernicus GLO-30. Buildings, streets and green © OpenStreetMap contributors.</small>'
+  s3: '<h1>Site context model</h1><p>A tool of my own for the start of a project. Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades and roofs are drawn on for display. Terrain: Copernicus GLO-30. Buildings, streets and green © OpenStreetMap contributors.</small>'
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TEN = { p: V(4, ROOF + 6.4, 25), l: V(3.2, ROOF + 4.6, 0), sw: .3 }, SITE = { p: V(MQ.x + 30, 22, MQ.z + 34), l: V(MQ.x, 3, MQ.z), sw: .5 };
@@ -1192,13 +1193,13 @@ function frame(now) {
   let s = 0, u = 0, topY, k;
   if (g <= B) topY = buildCam(p, time, cp, cl2);
   else {
-    topY = ROOF; s = g < CUT[1] ? 1 : g < CUT[2] ? 2 : 3; u = (g - CUT[s - 1]) / (CUT[s] - CUT[s - 1]);
-    if (s === 1) { buildCam(1, time, fp, fl); pose(TEN, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 12; }
+    topY = ROOF; const o = g < CUT[1] ? 1 : g < CUT[2] ? 2 : 3; s = ORDER[o]; u = (g - CUT[o - 1]) / (CUT[o] - CUT[o - 1]);
+    if (s === 3) { buildCam(1, time, fp, fl); pose(SITE, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 6; }
+    else if (s === 1) { pose(SITE, 1, fp, fl); pose(TEN, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 12; }
     else if (s === 2) { pose(TEN, 1, fp, fl);                       // one unbroken move: up to the facade, through the open window, on into the dark
       if (u < .2) { k = sm(u / .2); cp.lerpVectors(fp, F2, k); cl2.lerpVectors(fl, W, k); }
       else if (u < .74) { k = sm((u - .2) / .54); const f = 1 - (1 - k) * (1 - k), a = sm(cl(f / .7)); cp.set(F2.x + (WX - F2.x) * a, F2.y + (W.y - F2.y) * a, F2.z + (E2.z - F2.z) * f); cl2.lerpVectors(W, L2, sm(cl((f - .45) / .3))); }
       else { k = (u - .74) / .26; const a = sm(cl(k / .5)), b = sm(cl((k - .42) / .58)); cp.lerpVectors(E2, G2, a).lerp(X2p, b); cl2.lerpVectors(L2, X2l, b); } }   // back out and turn away in one eased move
-    else { pose(SITE, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(X2p, cp, k); cl2.lerpVectors(X2l, cl2, k); }
   }
 
   const inside = s === 2 && cp.z < 13.4 && Math.abs(cp.x - WX) < 1.3, e = inside ? (u < UMID ? cl((u - UIN) / (.64 - UIN)) : cl((UOUT - u) / (UOUT - UMID))) : 0;
@@ -1258,10 +1259,10 @@ function frame(now) {
     phone.rotation.y = phone.userData.ry + (phoneMats.length > 2 ? (1 - sm(cl((e - .66) / .28))) * Math.PI : 0);                // it arrives with its back to us and turns round
     for (const o of outer) o.visible = false; }
 
-  const bs = p < .07 ? 0 : p < .43 ? 1 : p < .84 ? 2 : 3, nk = s === 0 ? 'b' + bs : 's' + s;
+  const bs = p < .07 ? 0 : p < .43 ? 1 : p < .84 ? 2 : 3, nk = s === 0 ? 'b' + bs : s === 1 && u < .3 ? 's1a' : 's' + s;
   if (nk !== key) { key = nk; line.innerHTML = '<div>' + PANEL[nk] + '</div>'; }
   const past = 1 - cl((scrollY - span) / (innerHeight * .45));
-  const vis = (s === 0 ? 1 - sm(cl((p - .95) / .05)) : s === 2 ? sm(cl((u - .07) / .08)) * (1 - sm(cl((u - .32) / .08))) : sm(cl((u - .3) / .14)) * (s === 3 ? 1 : 1 - sm(cl((u - .9) / .1)))) * past;
+  const vis = (s === 0 ? 1 - sm(cl((p - .95) / .05)) : s === 2 ? sm(cl((u - .07) / .08)) * (1 - sm(cl((u - .32) / .08))) : s === 1 && u < .3 ? sm(cl((u - .04) / .08)) * (1 - sm(cl((u - .22) / .07))) : sm(cl((u - .3) / .14)) * (1 - sm(cl((u - .9) / .1)))) * past;
   { phoneLive = inside && e > .9; const live = phoneLive && !demoOn, bo = +bk.style.opacity > .5; if (bo !== bkOn) { bkOn = bo; try2.classList.toggle('on', bo); } if (live) { const r = phoneRect(); tryB.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; tryB.style.width = r[2].toFixed(1) + 'px'; tryB.style.height = r[3].toFixed(1) + 'px'; } if (live !== tryOn) { tryOn = live; tryB.classList.toggle('on', live); } }
   line.style.opacity = vis; bk.style.opacity = s === 2 ? sm(cl((u - .52) / .08)) * (1 - sm(cl((u - .72) / .04))) : 0;
   if (s === 2) { const n = Math.round(cl((u - .57) / .12) * LETTERS.length); if (n !== nOk) { nOk = n; LETTERS.forEach((e, i) => e.classList.toggle('ok', i < n)); resp.classList.toggle('done', n === LETTERS.length); } }

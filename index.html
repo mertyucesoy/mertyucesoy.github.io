@@ -1098,7 +1098,7 @@ Promise.race([document.fonts && document.fonts.load ? document.fonts.load('600 9
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), .4, .6, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
-function size() { const w = innerWidth, h = innerHeight, port = w < h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = port ? 58 : 38; camera.updateProjectionMatrix();
+function size() { const w = innerWidth, h = innerHeight, port = w < h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = camera.userData.f0 = port ? 58 : 38; camera.updateProjectionMatrix();
   const th = Math.tan(camera.fov * Math.PI / 360) * HERO.d1;                                  // half the height of the view at the big letter, once pulled back
   HERO.ex = WX + (port ? 0 : .2 * th * camera.aspect); HERO.ey = W.y - (port ? .42 : .3) * th;                                              // so the letter ends up high in the frame, left of the phone
   phone.position.set(HERO.ex + (port ? 0 : 1.95), HERO.ey + (port ? .75 : -.05), HZ + HERO.d1 - (port ? 6 : 6.5)); phone.scale.setScalar(port ? 1.05 : 1); phone.rotation.set(0, port ? 0 : -.22, port ? 0 : -.04); phone.userData.ry = phone.rotation.y; }
@@ -1134,7 +1134,7 @@ function stage(p) { const deckY = .4 + FH * Math.max(0, Math.min(F, Math.floor((
 }
 const $ = id => document.getElementById(id);
 const sm = t => t * t * (3 - 2 * t), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const B = .235, CUT = [B, .46, .71, 1], ORDER = [0, 3, 1, 2];      /* after the building: the site context model, then what I do outside construction: tennis, then the app */
+const B = .235, CUT = [B, .43, .63, .87, 1], ORDER = [0, 3, 1, 2, 4];      /* after the building: the site context model, then what I do outside construction: tennis, then the app */
 const PANEL = {
   b0: '<h1 class="big">I build things with construction data and AI.</h1>',
   b1: '<h1>The model, on a timeline.</h1><p>I am a BIM/VDC engineer at Nika in Istanbul. I link the building model to the programme in SYNCHRO 4D, so the team can watch the sequence before anyone builds it.</p>',
@@ -1143,6 +1143,7 @@ const PANEL = {
   s1a: '<h1 class="big">Outside construction, I build what I am curious about.</h1><p>Computer vision for my tennis serve, and an app for learning Polish.</p>',
   s1: '<h1>Tennis serve analysis</h1><p>I film a serve with a phone. A computer vision tool I wrote tracks the ball and the body and measures the serve. The screen shows what it drew on my own serve.</p><div class="stats"><div><b>152</b><span>km/h</span></div><div><b>3.02</b><span>m contact height</span></div><div><b>923</b><span>ms toss to contact</span></div></div><small>The flight drawn over the court is what the tool fitted to this video.</small>',
   s2: '<h1>Behind one of these windows there is an app.</h1>',
+  s4: '',
   s3: '<h1>Site context model</h1><p>A tool of my own for the start of a project. Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades and roofs are drawn on for display. Terrain: Copernicus GLO-30. Buildings, streets and green © OpenStreetMap contributors.</small>'
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -1157,6 +1158,8 @@ function buildCam(p, time, P_, L_) {
   const a = -1.3 + p * 2.5 + Math.sin(time * .12) * .03, r = 104 - 30 * Math.sin(p * Math.PI) + 18 * cl((p - .8) / .2) + 42 * wide, h = 30 + 26 * p - 16 * cl((p - .85) / .15) + 8 * wide;
   P_.set(Math.cos(a) * r, h, Math.sin(a) * r); L_.set(2 - 9 * wide, 6 + topY * .5 + 6 * cl((p - .85) / .15) + 30 * wide, 6 * wide); return topY;
 }
+const RD = { x: 34, z0: 92, zc: -34, r: 9, y: 1.15 }, RD1 = RD.z0 - RD.zc - RD.r, RD2 = RD1 + RD.r * Math.PI / 2, RDL = RD2 + 96;      /* the drive at the end: down the street beside the tower at the height of a car's bonnet, left at the crossing, and on */
+function roadPt(d, P_) { if (d < RD1) P_.set(RD.x, RD.y, RD.z0 - d); else if (d < RD2) { const a = (d - RD1) / RD.r; P_.set(RD.x - RD.r + RD.r * Math.cos(a), RD.y, RD.zc + RD.r - RD.r * Math.sin(a)); } else P_.set(RD.x - RD.r - (d - RD2), RD.y, RD.zc); }
 function pose(k, u, P_, L_) { off.copy(k.p).sub(k.l).applyAxisAngle(UP, (u - .5) * k.sw); P_.copy(k.l).add(off); L_.copy(k.l); }
 
 const word = $('word'), LETTERS = [...'Dziękuję'].map(ch => { const e = document.createElement('span'); e.textContent = ch; word.appendChild(e); return e; });
@@ -1193,8 +1196,9 @@ function frame(now) {
   let s = 0, u = 0, topY, k;
   if (g <= B) topY = buildCam(p, time, cp, cl2);
   else {
-    topY = ROOF; const o = g < CUT[1] ? 1 : g < CUT[2] ? 2 : 3; s = ORDER[o]; u = (g - CUT[o - 1]) / (CUT[o] - CUT[o - 1]);
+    topY = ROOF; let o = 1; while (o < 4 && g >= CUT[o]) o++; s = ORDER[o]; u = (g - CUT[o - 1]) / (CUT[o] - CUT[o - 1]);
     if (s === 3) { buildCam(1, time, fp, fl); pose(SITE, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 6; }
+    else if (s === 4) { const d = RDL * u * (.3 + .7 * u); roadPt(d, fp); roadPt(d + 14, fl); fl.y = RD.y - .15; k = sm(cl(u / .34)); cp.lerpVectors(X2p, fp, k); cl2.lerpVectors(X2l, fl, sm(cl(u / .26))); }
     else if (s === 1) { pose(SITE, 1, fp, fl); pose(TEN, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 12; }
     else if (s === 2) { pose(TEN, 1, fp, fl);                       // one unbroken move: up to the facade, through the open window, on into the dark
       if (u < .2) { k = sm(u / .2); cp.lerpVectors(fp, F2, k); cl2.lerpVectors(fl, W, k); }
@@ -1212,6 +1216,7 @@ function frame(now) {
       if (h === hero) { const c = sc * (1 - sm(cl(t / .4))); sx = WX + Math.cos(an) * h.R + h.ox * c; sy = W.y + Math.sin(an) * h.R + h.oy * c; } }      // from the middle of the stroke to the middle of the letter
     const my = (.5 + .43 * sm(cl((e - .5) / .5))) * d * Math.tan(camera.fov * Math.PI / 360), mx = my * camera.aspect, tx = sx + (HERO.ex - sx) * a, ty = sy + (HERO.ey - sy) * a;      // a plain zoom: the letter never gets nearer the edge than this
     cp.set(Math.min(sx + mx, Math.max(sx - mx, tx)), Math.min(sy + my, Math.max(sy - my, ty)), HZ + d); cl2.set(cp.x, cp.y, HZ); }
+  { const f0 = camera.userData.f0 || 38, fv = f0 + (s === 4 ? (f0 > 50 ? 8 : 20) * sm(cl(u / .34)) : 0); if (Math.abs(camera.fov - fv) > .01) { camera.fov = fv; camera.updateProjectionMatrix(); } }      /* a wider lens down on the road, so the street runs past */
   camera.position.copy(cp); camera.lookAt(cl2);
 
   const tod = sm(cl((g - .16) / .6));                    // blue hour while it is built, night by the end

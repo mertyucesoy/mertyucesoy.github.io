@@ -237,9 +237,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('gl');
-const QS = new URLSearchParams(location.search), LITE = QS.has('lite'), SHOWFPS = QS.has('fps'), PRMAX = Math.min(devicePixelRatio, LITE ? 1.25 : 1.6);      /* ?lite: the same scene for a slower phone. ?fps: a readout in the corner */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE, powerPreference: 'high-performance' });      /* the scene is drawn into the composer's own multisampled target, so the canvas needs none of its own */
-renderer.setPixelRatio(PRMAX);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -1099,13 +1098,6 @@ Promise.race([document.fonts && document.fonts.load ? document.fonts.load('600 9
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), .4, .6, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
-if (LITE) { const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bs(w * .5, h * .5); sun.shadow.autoUpdate = mqLight.shadow.autoUpdate = false; }      /* the glow at half its size, and the shadows redrawn when tune() asks */
-let fN = 0, ema = 1 / 60, prNow = PRMAX, prHold = 0; const fpsEl = SHOWFPS ? document.body.appendChild(Object.assign(document.createElement('div'), { style: 'position:fixed;right:8px;bottom:8px;z-index:99;font:12px ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:4px;pointer-events:none' })) : null;
-function tune(dt) { fN++; ema += (dt - ema) * .05;
-  if (LITE) { sun.shadow.needsUpdate = fN < 4 || (fN & 1) === 0; mqLight.shadow.needsUpdate = fN < 4 || mqLight.intensity > 0 && fN % 12 === 0;      /* the sun's shadows every other frame, the model's (nothing in it moves) now and then */
-    if (fN > 120 && fN % 30 === 0) { let pr = prNow; if (ema > 1 / 42 && pr > .8) { pr = Math.max(.8, pr * .87); prHold = fN + 360; } else if (ema < 1 / 57 && pr < PRMAX && fN > prHold) { pr = Math.min(PRMAX, pr * 1.07); prHold = fN + 240; }      /* fewer pixels while frames run long, back up once they do not */
-      if (pr !== prNow) { prNow = pr; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); } } }
-  if (fpsEl && fN % 15 === 0) fpsEl.textContent = Math.round(1 / ema) + ' fps  ' + (LITE ? 'lite' : 'full') + '  x' + prNow.toFixed(2); }
 function size() { const w = innerWidth, h = innerHeight, port = w < h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = camera.userData.f0 = port ? 58 : 38; camera.updateProjectionMatrix();
   const th = Math.tan(camera.fov * Math.PI / 360) * HERO.d1;                                  // half the height of the view at the big letter, once pulled back
   HERO.ex = WX + (port ? 0 : .2 * th * camera.aspect); HERO.ey = W.y - (port ? .42 : .3) * th;                                              // so the letter ends up high in the frame, left of the phone
@@ -1196,7 +1188,7 @@ for (const t of ['wheel', 'touchmove']) demo.addEventListener(t, ev => ev.preven
 addEventListener('pointerdown', () => { if (vid.paused) vid.play().catch(() => {}); }, { once: true });
 function frame(now) {
   if (demoHold) { last = now; requestAnimationFrame(frame); return; }
-  const dt = Math.min(.05, (now - last) / 1000); last = now; const time = now / 1000; if (LITE || SHOWFPS) tune(dt);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; const time = now / 1000;
   const span = Math.max(1, J.offsetHeight - innerHeight), tgt = cl(scrollY / span);
   g = reduce ? tgt : g + (tgt - g) * Math.min(1, dt * 4.5);
   const p = cl(g / B);

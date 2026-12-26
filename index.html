@@ -426,8 +426,8 @@ for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
 }
 mats.forEach((m, k) => { if (!bins[k].length) return; const mesh = new THREE.Mesh(mergeGeometries(bins[k], false), m); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); });
 /* ---------- street light, written into the materials it falls on. The lamps stand every 22 m along every street, so the nearest ones are found by arithmetic and the scene gains no light ---------- */
-const lampU = { uLamp: { value: 0 }, uBz: { value: 1e5 } };      /* uBz: the street beside the tower is glass from here back towards the camera */
-const lampLit = (m, o = {}) => { m.onBeforeCompile = sh => { sh.uniforms.uLamp = lampU.uLamp; sh.uniforms.uBz = lampU.uBz;
+const lampU = { uLamp: { value: 0 } };
+const lampLit = (m, o = {}) => { m.onBeforeCompile = sh => { sh.uniforms.uLamp = lampU.uLamp;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 lw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nlw = instanceMatrix * lw;\n#endif\nvLw = (modelMatrix * lw).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw; uniform float uLamp;
@@ -504,8 +504,7 @@ const roadMat = lampLit(new THREE.MeshStandardMaterial({ color: 0xffffff, map: r
   head: `float aH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       vec2 aH2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
       float aN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(aH(i), aH(i + vec2(1, 0)), f.x), mix(aH(i + vec2(0, 1)), aH(i + vec2(1, 1)), f.x), f.y); }
-      float aHt, aTr, aMo, bA = 0., bT; vec3 bC, bN; uniform float uBz;
-      void bPipe(vec2 o, vec2 d, vec2 c, float r, vec3 col){ o -= c; float a = dot(d, d), b = dot(o, d), h = b * b - a * (dot(o, o) - r * r); if (h < 0.) return; float t = (-b - sqrt(h)) / a; if (t > 0. && t < bT) { bT = t; bC = col; bN = vec3((o + d * t) / r, 0.); } }`,
+      float aHt, aTr, aMo;`,
   color: `vec2 ap = vLw.xz; float apx = max(fwidth(ap.x), fwidth(ap.y)), aw0 = clamp(1.6 - apx * 80., 0., 1.), aw1 = clamp(1. - apx * 33., 0., 1.), aw2 = clamp(1. - apx * 10., 0., 1.), aw3 = clamp(1. - apx * 2.5, 0., 1.);
       float an1 = smoothstep(.34, .66, aN(ap * 22.)) - .5, an2 = smoothstep(.36, .64, aN(ap * 7.3 + 11.)) - .5; aMo = aN(ap * 1.7 + 5.); float aSt = 0.;
       float aF1 = 8., aF2 = 8., aId = .5;      /* the stones themselves, each its own shade, with the dark binder between them */
@@ -513,21 +512,8 @@ const roadMat = lampLit(new THREE.MeshStandardMaterial({ color: 0xffffff, map: r
       float aBd = smoothstep(.03, .17, aF2 - aF1) * aw0; diffuseColor.rgb *= mix(1., (.42 + .58 * aBd) * (.72 + .62 * aId), aw0); aSt = step(.9, aId) * aBd;
       float aAc = abs(vMapUv.x - .5) * 9.; aTr = max(exp(-pow((aAc - 1.4) / .42, 2.)), exp(-pow((aAc - 3.1) / .42, 2.)));
       aHt = (aBd * (1.15 - aF1) - .45 * aw0) * 1.3 + an1 * aw1 * .35 + an2 * aw2 * .7;
-      diffuseColor.rgb *= 1. + .2 * an1 * aw1 + .2 * an2 * aw2 + .2 * (aMo - .5) * aw3; diffuseColor.rgb += .05 * aSt; diffuseColor.rgb *= 1. - .1 * aTr * aw3;
-      bA = smoothstep(0., 1.2, vLw.z - uBz) * step(abs(vLw.x - 34.), 4.5); vec3 bE = vec3(0.);      /* the model under the street: what the eye would meet if the asphalt were glass */
-      if (bA > 0.) { vec3 rd = normalize(vLw - cameraPosition); vec2 o = vec2(vLw.x - 34., 0.), d = rd.xy; bT = -3.4 / rd.y; bC = vec3(-1.); bN = vec3(0., 1., 0.);
-        float tw = (sign(rd.x) * 4.5 - o.x) / rd.x; if (tw > 0. && tw < bT) { bT = tw; bC = vec3(-2.); bN = vec3(-sign(rd.x), 0., 0.); }
-        bPipe(o, d, vec2(.5, -2.5), .62, vec3(.16, .62, .3)); bPipe(o, d, vec2(2.3, -2.), .4, vec3(.1, .6, .62)); bPipe(o, d, vec2(-2.5, -1.45), .3, vec3(.1, .36, 1.)); bPipe(o, d, vec2(3.2, -1.05), .15, vec3(1., .74, .08));
-        bPipe(o, d, vec2(-3.85, -.8), .11, vec3(1., .16, .12)); bPipe(o, d, vec2(-3.55, -.8), .11, vec3(1., .16, .12)); bPipe(o, d, vec2(-3.7, -1.06), .11, vec3(1., .16, .12)); bPipe(o, d, vec2(3.9, -.7), .09, vec3(.66, .34, 1.));
-        float bJ = 0., zc0 = (floor(vLw.z / 34.) + .5) * 34.; for (int i = 0; i < 3; i++) { vec2 so = vec2(o.x - .5, vLw.z - (zc0 - float(i) * 34.)), sd = rd.xz; float a = dot(sd, sd), b = dot(so, sd), h = b * b - a * (dot(so, so) - .3); if (h > 0.) { float t = (-b - sqrt(h)) / a; if (t > 0. && t < bT && rd.y * t > -2.5) { bT = t; bC = vec3(.26, .3, .36); bN = vec3((so + sd * t).x, 0., (so + sd * t).y) / .55; bJ = 1.; } } }
-        vec3 hp = vec3(o.x + rd.x * bT, rd.y * bT, vLw.z + rd.z * bT); float fw = bT * .004 + .012;
-        if (bC.x < -1.5) bC = vec3(.05, .042, .036) * (.7 + .5 * step(.5, fract(hp.y * 1.3 + .2 * aN(hp.zy * .6)))) + vec3(.02, .1, .16) * (1. - smoothstep(fw, fw * 2., abs(fract(hp.z / 4. + .5) - .5) * 4.));
-        else if (bC.x < 0.) { vec2 gq = abs(fract(hp.xz + .5) - .5); bC = vec3(.012, .02, .034) + vec3(.03, .16, .26) * (1. - smoothstep(fw, fw * 2., min(gq.x, gq.y))) * exp(-bT * .03); }
-        else if (bJ < .5) { float jz = abs(fract(hp.z / 6. + .5) - .5) * 6.; bC *= 1. + .9 * (1. - smoothstep(.1, .1 + fw, jz)); }
-        bE = bC * (.3 + .7 * max(dot(bN, normalize(vec3(.35, .9, .25))), 0.)) * exp(-bT * .012) * .5;
-        float bP = smoothstep(.2, .45, dot(diffuseColor.rgb, vec3(.333))); bE *= 1. - .85 * bP; bE += vec3(.3, .75, 1.) * (1. - smoothstep(0., .25, abs(vLw.z - uBz - .6))) * 1.4;      /* the paint stays on the glass, and a line of light runs along the edge as it opens */
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (.05 + .6 * bP), bA); aHt *= 1. - bA; bE *= bA; }`,
-  rough: `totalEmissiveRadiance += bE; if (bA > .5) roughnessFactor = .16; else roughnessFactor = clamp(roughnessFactor * (1. - .3 * aTr * (.55 + .45 * aMo) * aw3) * (1. + .16 * an2 * aw2) + .05 * smoothstep(3.5, 4.4, aAc), .06, 1.);`,
+      diffuseColor.rgb *= 1. + .2 * an1 * aw1 + .2 * an2 * aw2 + .2 * (aMo - .5) * aw3; diffuseColor.rgb += .05 * aSt; diffuseColor.rgb *= 1. - .1 * aTr * aw3;`,
+  rough: `roughnessFactor = clamp(roughnessFactor * (1. - .3 * aTr * (.55 + .45 * aMo) * aw3) * (1. + .16 * an2 * aw2) + .05 * smoothstep(3.5, 4.4, aAc), .06, 1.);`,
   norm: `{ vec2 ax = dFdx(ap), ay = dFdy(ap); float hx = dFdx(aHt), hy = dFdy(aHt), ad = ax.x * ay.y - ax.y * ay.x; vec2 ag = vec2(hx * ay.y - hy * ax.y, hy * ax.x - hx * ay.x) / (abs(ad) < 1e-9 ? 1e-9 : ad);
       ag *= min(1., 14. / (length(ag) + 1e-4)); normal = normalize(normal - (viewMatrix * vec4(ag.x, 0., ag.y, 0.)).xyz * .009); }` });
 roads.forEach(c => { [0, 1].forEach(ax => { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 1000), roadMat); m.rotation.set(-Math.PI / 2, 0, ax ? Math.PI / 2 : 0); m.position.set(ax ? 0 : c, ax ? .066 : .06, ax ? c : 0); m.receiveShadow = true; scene.add(m); }); });
@@ -1254,7 +1240,6 @@ function frame(now) {
   if (inside) { scene.fog.color.setRGB(0, 0, 0); scene.fog.density = .011; } else { scene.fog.color.setRGB(.58 - .52 * tod, .4 - .32 * tod, .33 - .19 * tod); scene.fog.density = .0027; }
   sun.intensity = 3.4 * (1 - tod * .88); hemi.intensity = .9 - .15 * tod; sun.color.setRGB(1 - .55 * tod, .434 + .12 * tod, .168 + .83 * tod); hemi.color.setRGB(.219 - .1 * tod, .305 - .1 * tod, .578 - .1 * tod); hemi.groundColor.setRGB(.023 + .03 * tod, .018 + .012 * tod, .014); halo.material.opacity = .45 * tod; mqLight.intensity = 600 * tod; mqFill.intensity = 170 * tod; mqBake.uGain.value = .62 - .1 * tod; courtLight.intensity = 130 * tod * (court.visible ? 1 : 0);
   for (const m of litMats) m.emissiveIntensity = .9 + 1.3 * tod;
-  lampU.uBz.value = s === 4 && u > .3 ? RD.z0 - RDL * u * (.3 + .7 * u) + 6 - 520 * Math.pow(cl((u - .3) / .4), 2) : 1e5;      /* the glass opens from under the camera and runs ahead of it down the street */
   lampU.uLamp.value = 3 + 6 * tod; pools.material.opacity = .05 + .1 * tod; beams.material.opacity = .05 + .16 * tod; skyLamp.opacity = tod * (.25 + .75 * Math.max(0, Math.sin(time * 2.6)));
   if (!inside && time > envAt && (envTod < 0 || Math.abs(tod - envTod) > .12)) { envTod = tod; envAt = time + .6; refreshEnv(); }
   if (!inside) { simT += dt; drive(dt, simT); signals(simT); for (let i = 0; i < CARS; i++) { const c = carD[i], t = c.s; Q.setFromAxisAngle(UP, c.ry); P.set(c.ax ? t : c.c, 0, c.ax ? c.c : t); M.compose(P, Q, ONE); beams.setMatrixAt(i, M); carShade.setMatrixAt(i, M); const fl = fleets[kindOf(i)];

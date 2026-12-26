@@ -426,8 +426,8 @@ for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
 }
 mats.forEach((m, k) => { if (!bins[k].length) return; const mesh = new THREE.Mesh(mergeGeometries(bins[k], false), m); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); });
 /* ---------- street light, written into the materials it falls on. The lamps stand every 22 m along every street, so the nearest ones are found by arithmetic and the scene gains no light ---------- */
-const lampU = { uLamp: { value: 0 }, uBz: { value: -1e5 } };      /* uBz: how far down the street beside the tower the road is finished; everything north of it is */
-const lampLit = (m, o = {}) => { m.onBeforeCompile = sh => { sh.uniforms.uLamp = lampU.uLamp; sh.uniforms.uBz = lampU.uBz;
+const lampU = { uLamp: { value: 0 } };
+const lampLit = (m, o = {}) => { m.onBeforeCompile = sh => { sh.uniforms.uLamp = lampU.uLamp;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 lw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nlw = instanceMatrix * lw;\n#endif\nvLw = (modelMatrix * lw).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw; uniform float uLamp;
@@ -504,7 +504,7 @@ const roadMat = lampLit(new THREE.MeshStandardMaterial({ color: 0xffffff, map: r
   head: `float aH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       vec2 aH2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
       float aN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(aH(i), aH(i + vec2(1, 0)), f.x), mix(aH(i + vec2(0, 1)), aH(i + vec2(1, 1)), f.x), f.y); }
-      float aHt, aTr, aMo, bA, bK; uniform float uBz;`,
+      float aHt, aTr, aMo;`,
   color: `vec2 ap = vLw.xz; float apx = max(fwidth(ap.x), fwidth(ap.y)), aw0 = clamp(1.6 - apx * 80., 0., 1.), aw1 = clamp(1. - apx * 33., 0., 1.), aw2 = clamp(1. - apx * 10., 0., 1.), aw3 = clamp(1. - apx * 2.5, 0., 1.);
       float an1 = smoothstep(.34, .66, aN(ap * 22.)) - .5, an2 = smoothstep(.36, .64, aN(ap * 7.3 + 11.)) - .5; aMo = aN(ap * 1.7 + 5.); float aSt = 0.;
       float aF1 = 8., aF2 = 8., aId = .5;      /* the stones themselves, each its own shade, with the dark binder between them */
@@ -512,13 +512,8 @@ const roadMat = lampLit(new THREE.MeshStandardMaterial({ color: 0xffffff, map: r
       float aBd = smoothstep(.03, .17, aF2 - aF1) * aw0; diffuseColor.rgb *= mix(1., (.42 + .58 * aBd) * (.72 + .62 * aId), aw0); aSt = step(.9, aId) * aBd;
       float aAc = abs(vMapUv.x - .5) * 9.; aTr = max(exp(-pow((aAc - 1.4) / .42, 2.)), exp(-pow((aAc - 3.1) / .42, 2.)));
       aHt = (aBd * (1.15 - aF1) - .45 * aw0) * 1.3 + an1 * aw1 * .35 + an2 * aw2 * .7;
-      diffuseColor.rgb *= 1. + .2 * an1 * aw1 + .2 * an2 * aw2 + .2 * (aMo - .5) * aw3; diffuseColor.rgb += .05 * aSt; diffuseColor.rgb *= 1. - .1 * aTr * aw3;
-      bA = (uBz - vLw.z) * step(abs(vLw.x - 34.), 4.6); bK = 0.;      /* past the front the street is still being made: fresh asphalt with no paint on it, the stone under that, the ground under that */
-      if (bA > 0.) { float bG = aH(floor(ap * 11.)), bE = aN(ap * .8 + 3.) * .6 + aN(ap * 5.) * .4; vec3 bFresh = vec3(.013, .013, .015) * (.8 + .4 * aId), bStone = vec3(.1, .092, .08) * (.55 + .9 * bG) * mix(1., .6 + .5 * aBd, aw0), bEarth = vec3(.075, .052, .034) * (.55 + .9 * bE);
-        float b1 = smoothstep(5.85, 6.15, bA), b2 = smoothstep(13.8, 14.2, bA); diffuseColor.rgb = mix(mix(bFresh, bStone, b1), bEarth, b2);
-        bK = max(max(1. - smoothstep(.0, .16, bA), 1. - smoothstep(.0, .12, abs(bA - 6.))), 1. - smoothstep(.0, .12, abs(bA - 14.))); aHt *= mix(.4, 1.6, b1); }`,
-  rough: `if (bA > 0.) { roughnessFactor = mix(.42, 1., smoothstep(5.85, 6.15, bA)); totalEmissiveRadiance += vec3(1., .4, .14) * bK * 1.6; }
-      else roughnessFactor = clamp(roughnessFactor * (1. - .3 * aTr * (.55 + .45 * aMo) * aw3) * (1. + .16 * an2 * aw2) + .05 * smoothstep(3.5, 4.4, aAc), .06, 1.);`,
+      diffuseColor.rgb *= 1. + .2 * an1 * aw1 + .2 * an2 * aw2 + .2 * (aMo - .5) * aw3; diffuseColor.rgb += .05 * aSt; diffuseColor.rgb *= 1. - .1 * aTr * aw3;`,
+  rough: `roughnessFactor = clamp(roughnessFactor * (1. - .3 * aTr * (.55 + .45 * aMo) * aw3) * (1. + .16 * an2 * aw2) + .05 * smoothstep(3.5, 4.4, aAc), .06, 1.);`,
   norm: `{ vec2 ax = dFdx(ap), ay = dFdy(ap); float hx = dFdx(aHt), hy = dFdy(aHt), ad = ax.x * ay.y - ax.y * ay.x; vec2 ag = vec2(hx * ay.y - hy * ax.y, hy * ax.x - hx * ay.x) / (abs(ad) < 1e-9 ? 1e-9 : ad);
       ag *= min(1., 14. / (length(ag) + 1e-4)); normal = normalize(normal - (viewMatrix * vec4(ag.x, 0., ag.y, 0.)).xyz * .009); }` });
 roads.forEach(c => { [0, 1].forEach(ax => { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 1000), roadMat); m.rotation.set(-Math.PI / 2, 0, ax ? Math.PI / 2 : 0); m.position.set(ax ? 0 : c, ax ? .066 : .06, ax ? c : 0); m.receiveShadow = true; scene.add(m); }); });
@@ -1184,7 +1179,7 @@ function roadPt(d, P_) { P_.set(RD.x, RD.y, RD.z0 - d); }
 function pose(k, u, P_, L_) { off.copy(k.p).sub(k.l).applyAxisAngle(UP, (u - .5) * k.sw); P_.copy(k.l).add(off); L_.copy(k.l); }
 
 const word = $('word'), LETTERS = [...'Dziękuję'].map(ch => { const e = document.createElement('span'); e.textContent = ch; word.appendChild(e); return e; });
-let bZ = -1e5, g = 0, lastP = -1, last = performance.now(), key = '', nOk = -1, veil = $('veil'), t0 = 0, nextPlay = 0, wasInside = false;
+let g = 0, lastP = -1, last = performance.now(), key = '', nOk = -1, veil = $('veil'), t0 = 0, nextPlay = 0, wasInside = false;
 const J = $('journey'), line = $('line'), bk = $('bk'), resp = $('resp');
 /* ---------- the phone can be picked up: the app itself in a frame, with its sound off. bociek/ is built from the APK by bociek_demo.py ---------- */
 const tryB = $('try'), try2 = $('try2'), demo = $('demo'), dev = $('dev'), devS = $('devS'), PV = new THREE.Vector3(); let demoOn = false, demoHold = false, demoY = 0, demoT = 0, demoR = 0, tryOn = false, phoneLive = false, bkOn = false;
@@ -1245,10 +1240,9 @@ function frame(now) {
   if (inside) { scene.fog.color.setRGB(0, 0, 0); scene.fog.density = .011; } else { scene.fog.color.setRGB(.58 - .52 * tod, .4 - .32 * tod, .33 - .19 * tod); scene.fog.density = .0027; }
   sun.intensity = 3.4 * (1 - tod * .88); hemi.intensity = .9 - .15 * tod; sun.color.setRGB(1 - .55 * tod, .434 + .12 * tod, .168 + .83 * tod); hemi.color.setRGB(.219 - .1 * tod, .305 - .1 * tod, .578 - .1 * tod); hemi.groundColor.setRGB(.023 + .03 * tod, .018 + .012 * tod, .014); halo.material.opacity = .45 * tod; mqLight.intensity = 600 * tod; mqFill.intensity = 170 * tod; mqBake.uGain.value = .62 - .1 * tod; courtLight.intensity = 130 * tod * (court.visible ? 1 : 0);
   for (const m of litMats) m.emissiveIntensity = .9 + 1.3 * tod;
-  bZ = s === 4 ? (u < .34 ? -520 + 583 * sm(cl(u / .3)) : RD.z0 - RDL * u * (.3 + .7 * u) - 8 - 320 * Math.pow(cl((u - .8) / .2), 2)) : -1e5; lampU.uBz.value = bZ;      /* the road is unmade towards the camera as it comes down, then made again ahead of it as it drives */
   lampU.uLamp.value = 3 + 6 * tod; pools.material.opacity = .05 + .1 * tod; beams.material.opacity = .05 + .16 * tod; skyLamp.opacity = tod * (.25 + .75 * Math.max(0, Math.sin(time * 2.6)));
   if (!inside && time > envAt && (envTod < 0 || Math.abs(tod - envTod) > .12)) { envTod = tod; envAt = time + .6; refreshEnv(); }
-  if (!inside) { simT += dt; drive(dt, simT); signals(simT); for (let i = 0; i < CARS; i++) { const c = carD[i], t = c.s; Q.setFromAxisAngle(UP, c.ry); P.set(c.ax ? t : c.c, 0, c.ax ? c.c : t); M.compose(P, Q, ONE); if (!c.ax && Math.abs(c.c - RD.x) < 5 && t < bZ + 3) M.copy(ZERO); beams.setMatrixAt(i, M); carShade.setMatrixAt(i, M); const fl = fleets[kindOf(i)];      /* no car drives on a road that is not there yet */
+  if (!inside) { simT += dt; drive(dt, simT); signals(simT); for (let i = 0; i < CARS; i++) { const c = carD[i], t = c.s; Q.setFromAxisAngle(UP, c.ry); P.set(c.ax ? t : c.c, 0, c.ax ? c.c : t); M.compose(P, Q, ONE); beams.setMatrixAt(i, M); carShade.setMatrixAt(i, M); const fl = fleets[kindOf(i)];
       if (fl) { M.elements[13] = .06; for (const m of fl) m.setMatrixAt(slot[i], M); M.copy(ZERO); } cars.setMatrixAt(i, M); carGlass.setMatrixAt(i, M); carLamps.setMatrixAt(i, M); }
     for (const fl of fleets) if (fl) for (const m of fl) m.instanceMatrix.needsUpdate = true;
     cars.instanceMatrix.needsUpdate = carGlass.instanceMatrix.needsUpdate = carLamps.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = carShade.instanceMatrix.needsUpdate = true; }

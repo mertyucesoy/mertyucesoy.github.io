@@ -19,7 +19,7 @@
   #veil b { position:absolute; left:50%; top:50%; width:132px; height:1px; margin-left:-66px; background:rgba(236,231,222,.16); }
   #veil i { display:block; height:100%; background:var(--ink); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s; }
   .hud { position:fixed; z-index:2; pointer-events:none; }
-  #name { top:26px; left:30px; font-weight:600; font-size:17px; letter-spacing:-.01em; }
+  #name { top:16px; left:30px; font-weight:600; font-size:34px; letter-spacing:-.02em; }
   #nav { top:26px; right:30px; pointer-events:auto; display:flex; gap:24px; }
   #nav a { color:var(--ink); opacity:.7; text-decoration:none; font-size:15px; transition:opacity .2s; } #nav a:hover { opacity:1; }
 
@@ -1143,7 +1143,7 @@ const PANEL = {
   s1a: '<h1 class="big">Outside construction, I build what I am curious about.</h1><p>Computer vision for my tennis serve, and an app for learning Polish.</p>',
   s1: '<h1>Tennis serve analysis</h1><p>I film a serve with a phone. A computer vision tool I wrote tracks the ball and the body and measures the serve. The screen shows what it drew on my own serve.</p><div class="stats"><div><b>152</b><span>km/h</span></div><div><b>3.02</b><span>m contact height</span></div><div><b>923</b><span>ms toss to contact</span></div></div><small>The flight drawn over the court is what the tool fitted to this video.</small>',
   s2: '<h1>Behind one of these windows there is an app.</h1>',
-  s4: '<h1 class="big">The road goes on.</h1><p>Below: the agents I run, selected work, and how to reach me.</p>',
+  s4: '<h1 class="big">Looking forward to what\'s ahead.</h1>',
   s3: '<h1>Site context model</h1><p>A tool of my own for the start of a project. Give it a coordinate and a size. My Python tool returns a georeferenced IFC model of the terrain and the buildings around a site.</p><small>The footprints, heights and terrain are the tool\'s real output for Moda, Istanbul, shown small; the facades and roofs are drawn on for display. Terrain: Copernicus GLO-30. Buildings, streets and green © OpenStreetMap contributors.</small>'
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

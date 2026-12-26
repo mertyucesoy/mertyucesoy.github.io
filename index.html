@@ -1158,7 +1158,7 @@ function buildCam(p, time, P_, L_) {
   const a = -1.3 + p * 2.5 + Math.sin(time * .12) * .03, r = 104 - 30 * Math.sin(p * Math.PI) + 18 * cl((p - .8) / .2) + 42 * wide, h = 30 + 26 * p - 16 * cl((p - .85) / .15) + 8 * wide;
   P_.set(Math.cos(a) * r, h, Math.sin(a) * r); L_.set(2 - 9 * wide, 6 + topY * .5 + 6 * cl((p - .85) / .15) + 30 * wide, 6 * wide); return topY;
 }
-const RD = { x: 34, z0: 92, y: 1.15 }, RDL = 114, RC = new THREE.CatmullRomCurve3([V(), V(50, 20, 48), V(30, 24, 21), V(15, 44, 20), V(8, ROOF + 8, 27), V()], false, 'centripetal'), GLZ = V(-22, 0, 13.4);      /* RC: from the model in towards the corner of the tower, close along its glass, then out and over the roof. GLZ: where the camera looks while it runs along the glass, so the sky and the city show in it */      /* the drive at the end: straight down the street beside the tower, at the height of a car's bonnet */
+const RD = { x: 34, z0: 92, y: 1.15 }, RDL = 114, RC = new THREE.CatmullRomCurve3([V(), V(52, 20, 46), V(28, 24, 18), V(26, 44, 0), V(22, ROOF + 9, 16), V()], false, 'centripetal'), GLZ = V(4, 0, -40);      /* RC: from the model in towards the corner of the tower, close along its glass, then out and over the roof. GLZ: where the camera looks while it runs along the glass, so the sky and the city show in it */      /* the drive at the end: straight down the street beside the tower, at the height of a car's bonnet */
 function roadPt(d, P_) { P_.set(RD.x, RD.y, RD.z0 - d); }
 function pose(k, u, P_, L_) { off.copy(k.p).sub(k.l).applyAxisAngle(UP, (u - .5) * k.sw); P_.copy(k.l).add(off); L_.copy(k.l); }
 
@@ -1199,7 +1199,7 @@ function frame(now) {
     topY = ROOF; let o = 1; while (o < 4 && g >= CUT[o]) o++; s = ORDER[o]; u = (g - CUT[o - 1]) / (CUT[o] - CUT[o - 1]);
     if (s === 3) { buildCam(1, time, fp, fl); pose(SITE, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 6; }
     else if (s === 4) { const d = RDL * u * (.3 + .7 * u); roadPt(d, fp); roadPt(d + 14, fl); fl.y = RD.y - .15; k = sm(cl(u / .34)); cp.lerpVectors(X2p, fp, k); cl2.lerpVectors(X2l, fl, sm(cl(u / .26))); }
-    else if (s === 1) { pose(SITE, 1, fp, fl); pose(TEN, u, cp, cl2); k = cl(u / .5); RC.points[0].copy(fp); RC.points[5].copy(cp); RC.getPoint(sm(k), cp); GLZ.y = cp.y + 6; fp.lerpVectors(fl, GLZ, sm(cl(k / .36))); cl2.lerpVectors(fp, cl2, sm(cl((k - .56) / .3))); }      /* in to the tower, along its glass with the evening in it, then up to the roof */
+    else if (s === 1) { pose(SITE, 1, fp, fl); pose(TEN, u, cp, cl2); k = cl(u / .5); RC.points[0].copy(fp); RC.points[5].copy(cp); RC.getPoint(sm(k), cp); GLZ.y = cp.y + 3; fp.lerpVectors(fl, GLZ, sm(cl(k / .36))); cl2.lerpVectors(fp, cl2, sm(cl((k - .56) / .3))); }      /* in to the tower, along its glass with the evening in it, then up to the roof */
     else if (s === 2) { pose(TEN, 1, fp, fl);                       // one unbroken move: up to the facade, through the open window, on into the dark
       if (u < .2) { k = sm(u / .2); cp.lerpVectors(fp, F2, k); cl2.lerpVectors(fl, W, k); }
       else if (u < .74) { k = sm((u - .2) / .54); const f = 1 - (1 - k) * (1 - k), a = sm(cl(f / .7)); cp.set(F2.x + (WX - F2.x) * a, F2.y + (W.y - F2.y) * a, F2.z + (E2.z - F2.z) * f); cl2.lerpVectors(W, L2, sm(cl((f - .45) / .3))); }

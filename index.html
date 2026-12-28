@@ -547,7 +547,7 @@ const carBody = prof([[-2.14, .36], [-2.2, .78], [-2.08, 1.02], [-1.46, 1.06], [
 const carDark = mergeGeometries([prof([[-1.5, 1.07], [-1, 1.42], [.37, 1.44], [1.06, 1.06]], 1.86, 0), ...[[1.36, .9], [1.36, -.9], [-1.32, .9], [-1.32, -.9]].map(q => new THREE.CylinderGeometry(.34, .34, .24, 16).rotateX(Math.PI / 2).translate(q[0], .34, q[1]).toNonIndexed()),
   new THREE.BoxGeometry(4.1, .12, 1.7).translate(0, .32, 0).toNonIndexed()]);                                                              // glass, wheels, sill
 const carLamp = mergeGeometries([[2.26, .8, .58, 4.2, 3.8, 3], [2.26, .8, -.58, 4.2, 3.8, 3], [-2.28, .88, .6, 3.4, .14, .08], [-2.28, .88, -.6, 3.4, .14, .08]].map(q => tint(new THREE.BoxGeometry(.05, .14, .4).translate(q[0], q[1], q[2]), q[3], q[4], q[5])));
-const cars = new THREE.InstancedMesh(carBody, lampLit(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3, metalness: .75, envMapIntensity: 1.1 }), { key: 'up', up: true }), CARS);
+const cars = new THREE.InstancedMesh(carBody, lampLit(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .42, metalness: .7, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 }), { key: 'up', up: true }), CARS);
 const carGlass = new THREE.InstancedMesh(carDark, new THREE.MeshStandardMaterial({ color: 0x0a0b0e, roughness: .22, metalness: .6, envMapIntensity: 1.2 }), CARS);
 const carLamps = new THREE.InstancedMesh(carLamp, new THREE.MeshBasicMaterial({ vertexColors: true }), CARS);
 const beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(11, 5).rotateX(-Math.PI / 2).translate(7, .1, 0), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(1, .88, .7), transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false }), CARS);
@@ -558,11 +558,17 @@ for (let i = 0; i < CARS; i++) { const dir = rnd() < .5 ? 1 : -1, ax = rnd() < .
 cars.castShadow = true; cars.frustumCulled = carGlass.frustumCulled = carLamps.frustumCulled = beams.frustumCulled = false; scene.add(cars, carGlass, carLamps, beams);
 // modelled in Blender (sedan.py, hatchback.py, van.py): each car keeps its lane, speed and paint, only the body changes. The extruded saloon above stays for any kind that does not load
 const fleets = [], kindOf = i => i % 5 < 2 ? 0 : i % 5 < 4 ? 1 : 2, slot = carD.map((_, i) => carD.slice(0, i).filter((__, j) => kindOf(j) === kindOf(i)).length), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+/* what shows through the glass: a dark tub up to the belt line, seats, a wheel on the left and the roof lining. One per kind of car, drawn with it */
+const cabinMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 }), cabin = (k, n) => { const [x0, x1, hw, belt, top, lx0, lx1, lw, rows] = [[-1.25, .95, .74, .9, 1.37, -.75, .3, .55, [-.05, -.95]], [-1.55, .9, .72, .88, 1.39, -1.4, .2, .55, [-.05, -.95]], [-2.5, 1.6, .88, 1.22, 2.2, -2.4, 1.2, .8, [.75, -.2, -1.1, -1.9]]][k], g = [], bx = (cx, cy, cz, sx, sy, sz, v) => g.push(tint(new THREE.BoxGeometry(sx, sy, sz).translate(cx, cy, cz), v, v, v * 1.08));
+  bx((x0 + x1) / 2, (.3 + belt) / 2, 0, x1 - x0, belt - .3, hw * 2, .006); bx((lx0 + lx1) / 2, top, 0, lx1 - lx0, .04, lw * 2, .01);
+  rows.forEach((x, i) => { const h = k === 2 ? .52 : .4; if (i && k < 2) bx(x, belt + h / 2 - .06, 0, .14, h, hw * 1.7, .028); else for (const z of (i ? [-.5, 0, .5] : [-.38, .38])) { bx(x, belt + h / 2 - .04, z * hw / .74, .13, h, .44, .03); bx(x - .02, belt + h + .05, z * hw / .74, .09, .16, .24, .03); } });
+  g.push(tint(new THREE.TorusGeometry(.17, .022, 5, 12).rotateY(Math.PI / 2).rotateZ(-.35).translate(rows[0] + .52, belt + .1, -.38 * hw / .74), .02, .02, .022));
+  const im = new THREE.InstancedMesh(mergeGeometries(g), cabinMat, n); im.frustumCulled = false; return im; };
 const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 3.8, 3) }), tailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, .14, .08) });
 ['sedan', 'hatchback', 'van'].forEach((name, k) => loadModel(name, sc => { const idx = carD.map((_, i) => i).filter(i => kindOf(i) === k), ms = [];
-  takePart(sc, 'Car').traverse(m => { if (!m.isMesh) return; const n = m.material.name, mat = n === 'CarPaint' ? cars.material : n === 'CarHead' ? headMat : n === 'CarTail' ? tailMat : m.material; if (n === 'CarGlass') mat.envMapIntensity = 1.3;
-    const im = new THREE.InstancedMesh(m.geometry, mat, idx.length); im.castShadow = n === 'CarPaint'; im.receiveShadow = false; im.frustumCulled = false; if (n === 'CarPaint') idx.forEach((i, j) => { cars.getColorAt(i, C); im.setColorAt(j, C); }); ms.push(im); });
-  props.add(...ms); fleets[k] = ms; if (fleets[0] && fleets[1] && fleets[2]) scene.remove(cars, carGlass, carLamps); }));
+  takePart(sc, 'Car').traverse(m => { if (!m.isMesh) return; const n = m.material.name, mat = n === 'CarPaint' ? cars.material : n === 'CarHead' ? headMat : n === 'CarTail' ? tailMat : m.material; if (n === 'CarGlass') { mat.envMapIntensity = 1.5; mat.roughness = .04; mat.transparent = true; mat.opacity = .5; mat.depthWrite = false; }
+    const im = new THREE.InstancedMesh(m.geometry, mat, idx.length); im.castShadow = n === 'CarPaint'; if (n === 'CarTail') { im.tl = true; idx.forEach((_, j) => im.setColorAt(j, C.setScalar(.32))); } im.receiveShadow = false; im.frustumCulled = false; if (n === 'CarPaint') idx.forEach((i, j) => { cars.getColorAt(i, C); im.setColorAt(j, C); }); ms.push(im); });
+  ms.push(cabin(k, idx.length)); props.add(...ms); fleets[k] = ms; if (fleets[0] && fleets[1] && fleets[2]) scene.remove(cars, carGlass, carLamps); }));
 
 /* ---------- site hoarding and yard ---------- */
 const yard = new THREE.Group(), plant = new THREE.Group(), oldFence = new THREE.Group(), oldBoxes = new THREE.Group(); scene.add(yard, plant, oldFence, oldBoxes);      // plant: what leaves once the building is finished. The old groups are plain boxes that stand in if a model does not arrive
@@ -570,13 +576,13 @@ const props = new THREE.Group(); scene.add(props);                    // cars, s
 const lineMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.9, .36, .12) }), PADY = .4, PAVE = .16;
 /* ---------- traffic: a signal at every crossing, and cars that stop for it and keep their distance. The lights are arithmetic on the clock; each car now has a place and a speed of its own ---------- */
 const SIG = 26, sigOf = (kx, kz, ax, tm) => { const ph = ((tm + ((kx * 3 + kz * 5) % 4 + 4) % 4 * 6.5) % SIG + SIG + (ax ? 0 : SIG / 2)) % SIG; return ph < 9.5 ? 0 : ph < 12 ? 1 : 2; };      // 0 green, 1 amber, 2 red. The two streets of a crossing run half a cycle apart, which leaves 3.5 s between one green and the next
-{ const lanes = {}; carD.forEach((c, i) => { c.dir = Math.sign(c.v); c.vm = Math.abs(c.v); c.u = c.vm; c.s = c.o % 960 - 480; c.hl = [2.3, 2.05, 2.7][kindOf(i)]; c.k = Math.round((c.c - 34) / 68); (lanes[c.ax + ':' + c.c] = lanes[c.ax + ':' + c.c] || []).push(c); });
+{ const lanes = {}; carD.forEach((c, i) => { c.dir = Math.sign(c.v); c.vm = Math.abs(c.v); c.u = c.vm; c.bl = .32; c.s = c.o % 960 - 480; c.hl = [2.3, 2.05, 2.7][kindOf(i)]; c.k = Math.round((c.c - 34) / 68); (lanes[c.ax + ':' + c.c] = lanes[c.ax + ':' + c.c] || []).push(c); });
   for (const k in lanes) { const a = lanes[k].sort((p, q) => p.s - q.s); for (let n = 1; n < a.length; n++) a[n].s = Math.max(a[n].s, a[n - 1].s + 16); for (const c of a) { c.s = (c.s + 480) % 960 - 480; c.mates = a.filter(o => o !== c); } } }
 const drive = (dt, tm) => { for (const c of carD) { let free = 1e3;
     for (const o of c.mates) { let d = (o.s - c.s) * c.dir; if (d < 0) d += 960; d -= c.hl + o.hl + 2.4; if (d < free) free = d; }                    // the car ahead in the same lane
     const f = c.s * c.dir + c.hl, m = Math.ceil((f - 25.3) / 68);                                                                              // the next stop line: 9.3 m before the middle of a crossing
     if (m <= 6) { const d = 24.7 + 68 * m - f, x = c.dir > 0 ? m : -m - 1, st = sigOf(c.ax ? x : c.k, c.ax ? c.k : x, c.ax, tm); if (st === 2 || (st === 1 && d > c.u * c.u / 10)) free = Math.min(free, d); }
-    const vt = Math.min(c.vm, Math.sqrt(6.4 * Math.max(0, free))); c.u = vt > c.u ? Math.min(vt, c.u + 2.6 * dt) : Math.max(vt, c.u - 7 * dt);
+    const vt = Math.min(c.vm, Math.sqrt(6.4 * Math.max(0, free))); c.bl += ((vt < c.u - .01 || c.u < .3 ? 1.5 : .32) - c.bl) * Math.min(1, dt * 12); c.u = vt > c.u ? Math.min(vt, c.u + 2.6 * dt) : Math.max(vt, c.u - 7 * dt);      /* the brake lamps: on while it slows or stands */
     c.s += c.dir * c.u * dt; if (c.s > 480) c.s -= 960; else if (c.s < -480) c.s += 960; } };
 for (let n = 0; n < 900; n++) drive(.05, (n - 900) * .05);
 let simT = 0;      // the clock of the traffic: it stops when the cars do, so a light never changes under a car that could not move
@@ -1274,8 +1280,8 @@ function frame(now) {
   lampU.uLamp.value = 3 + 6 * tod; pools.material.opacity = .05 + .1 * tod; beams.material.opacity = .05 + .16 * tod; skyLamp.opacity = tod * (.25 + .75 * Math.max(0, Math.sin(time * 2.6)));
   if (!inside && time > envAt && (envTod < 0 || Math.abs(tod - envTod) > .12)) { envTod = tod; envAt = time + .6; wet.visible = false; refreshEnv(); }
   if (!inside) { simT += dt; drive(dt, simT); signals(simT); for (let i = 0; i < CARS; i++) { const c = carD[i], t = c.s; Q.setFromAxisAngle(UP, c.ry); P.set(c.ax ? t : c.c, 0, c.ax ? c.c : t); M.compose(P, Q, ONE); beams.setMatrixAt(i, M); carShade.setMatrixAt(i, M); const fl = fleets[kindOf(i)];
-      if (fl) { M.elements[13] = .06; for (const m of fl) m.setMatrixAt(slot[i], M); M.copy(ZERO); } cars.setMatrixAt(i, M); carGlass.setMatrixAt(i, M); carLamps.setMatrixAt(i, M); }
-    for (const fl of fleets) if (fl) for (const m of fl) m.instanceMatrix.needsUpdate = true;
+      if (fl) { M.elements[13] = .06; for (const m of fl) { m.setMatrixAt(slot[i], M); if (m.tl) m.setColorAt(slot[i], C.setScalar(c.bl)); } M.copy(ZERO); } cars.setMatrixAt(i, M); carGlass.setMatrixAt(i, M); carLamps.setMatrixAt(i, M); }
+    for (const fl of fleets) if (fl) for (const m of fl) { m.instanceMatrix.needsUpdate = true; if (m.tl) m.instanceColor.needsUpdate = true; }
     cars.instanceMatrix.needsUpdate = carGlass.instanceMatrix.needsUpdate = carLamps.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = carShade.instanceMatrix.needsUpdate = true; }
 
   const gone = cl((p - .8) / .06); crane.scale.setScalar(1 - ease(gone)); crane.visible = gone < 1;

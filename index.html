@@ -13,13 +13,14 @@
   :root { --bg:#0a0c11; --ink:#ece7de; --mute:#a3a6ad; --line:rgba(236,231,222,.14); }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { background:var(--bg); color:var(--ink); font-family:"Bricolage Grotesque", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
-  body { overflow-x:hidden; } #journey { height:950vh; }
+  body { overflow-x:hidden; } #journey { height:985vh; }
   canvas#gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
   #veil { position:fixed; inset:0; z-index:9; background:var(--bg); pointer-events:none; }
   #veil b { position:absolute; left:50%; top:50%; width:132px; height:1px; margin-left:-66px; background:rgba(236,231,222,.16); }
   #veil i { display:block; height:100%; background:var(--ink); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s; }
   .hud { position:fixed; z-index:2; pointer-events:none; }
   #name { top:20px; left:30px; font-weight:600; font-size:26px; letter-spacing:-.015em; }
+  #name, #nav { z-index:4; transition:opacity .3s, visibility .3s; } .read #name, .read #nav { opacity:0; visibility:hidden; }      /* gone while the text is being read, or it would run through them */
   #nav { top:26px; right:30px; pointer-events:auto; display:flex; gap:24px; }
   #nav a { color:var(--ink); opacity:.7; text-decoration:none; font-size:15px; transition:opacity .2s; } #nav a:hover { opacity:1; }
 
@@ -47,7 +48,7 @@
   .gr { position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.07; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .vg { position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 70% 80% at 0% 100%, rgba(6,8,12,.82), rgba(6,8,12,0) 70%), linear-gradient(0deg, rgba(6,8,12,.7) 0%, rgba(6,8,12,0) 40%), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(4,6,10,.6) 100%); }
 
-  main { position:relative; z-index:3; background:linear-gradient(180deg, rgba(10,12,17,0), var(--bg) 26vh); padding-top:34vh; }
+  main { position:relative; z-index:3; background:linear-gradient(180deg, rgba(8,10,16,0), rgba(8,10,16,.42) 60vh); margin-top:-48vh; padding-top:14vh; }
   section { max-width:1120px; margin:0 auto; padding:110px 30px 60px; }
   main h2 { font-size:clamp(34px, 4.8vw, 70px); letter-spacing:-.04em; line-height:1; font-weight:500; margin:0 0 22px; max-width:16ch; }
   main p { font-size:17px; line-height:1.55; color:#c9c5be; max-width:50ch; }
@@ -171,7 +172,7 @@
     #line p, #bk p { font-size:14.5px; } #line .stats b { font-size:20px; } #line .stats { gap:16px; } #nav, #hint { display:none; } #line, #bk { bottom:34px; left:22px; right:22px; max-width:none; } #name { left:22px; }
     .vg { background:linear-gradient(0deg, rgba(6,8,12,.92) 0%, rgba(6,8,12,.6) 34%, rgba(6,8,12,0) 62%); } }
 </style>
-<noscript><style>#veil, #journey, #gl, .vg, .gr, #line, #bk, #hint { display:none; } main { padding-top:70px; background:var(--bg); } .row { opacity:1; } #name, #nav { position:absolute; z-index:4; }</style></noscript>
+<noscript><style>#veil, #journey, #gl, .vg, .gr, #line, #bk, #hint { display:none; } main { margin-top:0; padding-top:70px; background:var(--bg); } .row { opacity:1; } #name, #nav { position:absolute; z-index:4; }</style></noscript>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -208,7 +209,7 @@
   <section class="cols" id="work">
     <div><h3>BIM/VDC Engineer</h3><p>Nika BIM &amp; Digital Construction, Istanbul, since September 2025.</p><small>BSc Civil Engineering, Yıldız Technical University, 2025.</small></div>
     <div><h3>Tennis court booking app</h3><p>A booking app I built for the courts of Dikili Municipality. The municipality used it until they moved to another system.</p></div>
-    <div id="contact"><h3>Contact</h3><p><a class="mail" href="mailto:yucesoy.mert00@gmail.com">yucesoy.mert00@gmail.com</a></p><p style="margin-top:8px">Istanbul, Turkey</p><a class="soc" href="https://www.linkedin.com/in/mert-yucesoy/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="4.6" r="2.3"/><path d="M10 9h3.8v1.7c.6-1.1 2-2 3.9-2 3.1 0 4.3 2 4.3 5.3V21h-4v-6.2c0-1.6-.5-2.6-1.9-2.6s-2.1 1-2.1 2.6V21h-4z"/></svg></a></div>
+    <div id="contact"><h3>Contact</h3><p><a class="mail" href="mailto:yucesoy.mert00@gmail.com">yucesoy.mert00@gmail.com</a></p><p style="margin-top:8px">Istanbul, Turkey</p><a class="soc" href="https://www.linkedin.com/in/mert-yucesoy/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="4.6" r="2.3"/><path d="M10 9h3.8v1.7c.6-1.1 2-2 3.9-2 3.1 0 4.3 2 4.3 5.3V21h-4v-6.2c0-1.6-.5-2.6-1.9-2.6s-2.1 1-2.1 2.6V21h-4z"/></svg></a><a class="soc" style="margin-left:18px" href="https://github.com/mertyucesoy" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
   </section>
   <footer>Client work is not shown on this site.</footer>
 </main>
@@ -277,13 +278,19 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
  gl_FragColor.rgb = mix(gl_FragColor.rgb, hazeCol(fogColor, vFogRay), fogFactor);
 #endif`;
 const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, tod: { value: 0 }, tm: { value: 0 } },
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, mon: { value: new THREE.Vector3(.5215, .4212, .7421) }, monR: { value: .042 }, tod: { value: 0 }, tm: { value: 0 } },
   vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `varying vec3 d; uniform vec3 sun; uniform float tod, tm;
+  fragmentShader: `varying vec3 d; uniform vec3 sun, mon; uniform float monR; uniform float tod, tm;
     float h21(vec3 p){ p = fract(p*.1031); p += dot(p, p.yzx+33.33); return fract((p.x+p.y)*p.z); }
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
     float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<5;i++){ s += a*vn(p); p = p*2.03+vec2(7.1,3.3); a *= .5; } return s; }
+    vec2 pits(vec2 p){ vec2 i = floor(p), f = fract(p), o = vec2(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x,y), k = i + g; float a = h2(k), R = .1 + .3*a*a; vec2 v = g + .2 + .6*vec2(h2(k+31.7), h2(k+57.3)) - f; float q = length(v)/R; o += v/(length(v)+1e-4) * (q < 1. ? q*smoothstep(1.,.82,q) : 0.) - v/(length(v)+1e-4) * smoothstep(.82,1.,q)*smoothstep(1.55,1.,q)*.8; } return o; }      // craters: the slope of each bowl and of its rim
+    vec4 moon(vec2 m, float r){ float z = sqrt(max(0., 1. - r*r)); vec2 p = m/(.55 + .45*z);                 // m: across the disc, -1 to 1; the ball turns away towards the edge
+      float sea = smoothstep(.45,.6, fbm(p*1.35 + vec2(3.7,8.2))), al = mix(1., .36, sea) * (.62 + .76*fbm(p*6. + 2.));
+      vec3 N = normalize(vec3(m,z) + vec3((pits(p*2.6 + 4.)*.4*(1.-.6*sea) + pits(p*5.7 + 9.)*.28*(1.-.5*sea)) * smoothstep(.1,.6,z), 0.));
+      float l = max(dot(N, normalize(vec3(.74,-.34,.42))), 0.), lit = 1.9*l/(l + z + .12) * smoothstep(0.,.3,l);      // dust sends light back evenly, so the lit side hardly darkens towards the edge
+      float aa = fwidth(r)*.9; return vec4(vec3(1.02,.96,.87)*lit*al + vec3(.016,.021,.034)*(.6+.8*al), 1. - smoothstep(1.-aa, 1.+aa*.6, r)); }
     ` + HAZE + `
     void main(){ vec3 n = normalize(d); float h = n.y, day = 1. - tod, az = dot(normalize(n.xz + 1e-5), normalize(sun.xz));
       vec3 sd = normalize(vec3(sun.x, sun.y - tod * .3, sun.z));                                     // the sun goes down as the hour passes
@@ -296,10 +303,10 @@ const skyMat = new THREE.ShaderMaterial({
       float s = max(dot(n, sd), 0.), up = smoothstep(-.02,.03,h);
       c += (vec3(.9,.42,.14)*pow(s, 90.) + vec3(.55,.26,.1)*pow(s, 8.)*.3) * up * (1.-tod*.9);
       c += vec3(3.2,1.7,.55) * smoothstep(.99972,.99988,dot(n, sd)) * up * day;                      // the disc itself
+      float md = dot(n, mon); vec3 mU = normalize(vec3(mon.z, 0., -mon.x)), mV = cross(mon, mU); vec2 mp = vec2(dot(n, mU), dot(n, mV)) / monR; float mr = length(mp); vec4 mo = vec4(0.); if (md > 0. && mr < 1.1) mo = moon(mp, mr);
       vec3 q = n*260.; float st = step(.994, h21(floor(q))) * smoothstep(.34, .0, length(fract(q)-.5));
-      c += st * tod * smoothstep(.08,.45,h) * 1.6 * (.72 + .28*sin(tm*2.6 + h21(floor(q)+7.)*60.));
-      const vec3 MO = vec3(.5215,.4212,.7421); float md = dot(n, MO), mo = smoothstep(.99972,.99984,md) * (1. - .93*smoothstep(.99972,.99984,dot(n, normalize(MO + vec3(-.011,.006,0.)))));
-      c += tod * (vec3(1.5,1.55,1.7)*mo + vec3(.16,.2,.3)*pow(max(md,0.), 300.)*.8 + vec3(.05,.07,.12)*pow(max(md,0.), 20.)*.5);      // a young moon and the air around it
+      c += st * (1.-mo.a) * tod * smoothstep(.08,.45,h) * 1.6 * (.72 + .28*sin(tm*2.6 + h21(floor(q)+7.)*60.));
+      c += tod * (mo.rgb*mo.a + (vec3(.2,.21,.235)*pow(max(md,0.), 2200.) + vec3(.09,.115,.18)*pow(max(md,0.), 300.))*(1.-.9*mo.a) + vec3(.05,.07,.12)*pow(max(md,0.), 20.)*.5);      // a young moon and the air around it
       c += tod * vec3(.07,.045,.035) * exp(-max(h,0.)*7.) * smoothstep(.0,.05,h);                    // the city's own light on the low sky
       vec2 uv = n.xz/(h+.22)*1.5 + vec2(tm*.006, 0.); float f0 = fbm(uv);
       float cd = smoothstep(.46,.8,f0) * smoothstep(.015,.2,h) * (1.-smoothstep(.45,.95,h)), rim = clamp((f0 - fbm(uv + normalize(sun.xz)*.07))*6. + .5, 0., 1.);      // where a cloud thins towards the sun, that edge is lit
@@ -443,7 +450,7 @@ const lampLit = (m, o = {}) => { m.onBeforeCompile = sh => { sh.uniforms.uLamp =
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (o.rough || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.norm || ''))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      reflectedLight.directDiffuse += uLamp * lampLight(vLw) * ${o.wall ? '.3 * smoothstep(12., 2.5, vLw.y) * ' : o.up ? '(.22 + .22 * inverseTransformDirection(normal, viewMatrix).y) * ' : ''}vec3(1., .6, .3) * RECIPROCAL_PI * pow(${o.up || o.wall ? 'diffuseColor.rgb' : 'material.diffuseColor'}, vec3(.55));`); };      // the scene's surfaces are kept very dark for the dusk; under a lamp they answer as if they were nearer their real lightness
+      reflectedLight.directDiffuse += uLamp * lampLight(vLw) * ${o.wall ? '.3 * smoothstep(12., 2.5, vLw.y) * ' : o.up ? '(.22 + .22 * inverseTransformDirection(normal, viewMatrix).y) * ' : ''}vec3(1., .6, .3) * RECIPROCAL_PI * pow(${o.up || o.wall ? 'diffuseColor.rgb' : 'material.diffuseColor'}, vec3(.55));${o.end || ''}`); };      // the scene's surfaces are kept very dark for the dusk; under a lamp they answer as if they were nearer their real lightness
   m.customProgramCacheKey = () => 'lamp' + (o.key || ''); return m; };
 // the pavement: 50 cm flags in running bond, a kerb of metre-long stones round every block, all worked out from where the point is
 const paveMat = lampLit(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .92, envMapIntensity: .5 }), { key: 'pave', head: `
@@ -547,10 +554,15 @@ const carBody = prof([[-2.14, .36], [-2.2, .78], [-2.08, 1.02], [-1.46, 1.06], [
 const carDark = mergeGeometries([prof([[-1.5, 1.07], [-1, 1.42], [.37, 1.44], [1.06, 1.06]], 1.86, 0), ...[[1.36, .9], [1.36, -.9], [-1.32, .9], [-1.32, -.9]].map(q => new THREE.CylinderGeometry(.34, .34, .24, 16).rotateX(Math.PI / 2).translate(q[0], .34, q[1]).toNonIndexed()),
   new THREE.BoxGeometry(4.1, .12, 1.7).translate(0, .32, 0).toNonIndexed()]);                                                              // glass, wheels, sill
 const carLamp = mergeGeometries([[2.26, .8, .58, 4.2, 3.8, 3], [2.26, .8, -.58, 4.2, 3.8, 3], [-2.28, .88, .6, 3.4, .14, .08], [-2.28, .88, -.6, 3.4, .14, .08]].map(q => tint(new THREE.BoxGeometry(.05, .14, .4).translate(q[0], q[1], q[2]), q[3], q[4], q[5])));
-const cars = new THREE.InstancedMesh(carBody, lampLit(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .42, metalness: .7, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 }), { key: 'up', up: true }), CARS);
+const cars = new THREE.InstancedMesh(carBody, lampLit(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .42, metalness: .7, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 }), { key: 'car', up: true, end: '\nreflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(.5)); clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(.5));' }), CARS);
 const carGlass = new THREE.InstancedMesh(carDark, new THREE.MeshStandardMaterial({ color: 0x0a0b0e, roughness: .22, metalness: .6, envMapIntensity: 1.2 }), CARS);
 const carLamps = new THREE.InstancedMesh(carLamp, new THREE.MeshBasicMaterial({ vertexColors: true }), CARS);
-const beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(11, 5).rotateX(-Math.PI / 2).translate(7, .1, 0), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(1, .88, .7), transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false }), CARS);
+/* what the headlamps throw on the road: two cones that open out and run together, multiplied into whatever lies there, so it is the asphalt that lights up. Drawn under the wet, which keeps its mirror */
+const beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(22, 9).rotateX(-Math.PI / 2).translate(13, .1, 0), new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor,
+  vertexShader: 'varying vec2 vB; varying float vR; void main() { vB = position.xz - vec2(2., 0.); vec4 p = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); vR = length(p.xyz); gl_Position = projectionMatrix * p; }',
+  fragmentShader: `uniform float uK; varying vec2 vB; varying float vR;
+    void main() { float x = vB.x, s = .34 + .15 * x, a = (vB.y - .62 - .02 * x) / s, b = (vB.y + .62 - .02 * x) / s, l = (exp(-a * a) + exp(-b * b)) * smoothstep(.2, 3.2, x) / (1. + x * x / 60.) * smoothstep(22., 12., x) * smoothstep(4.5, 3., abs(vB.y));
+      gl_FragColor = vec4(vec3(1., .93, .8) * l * uK * exp(-vR * vR * 3e-5), 1.); }` }), CARS); beams.renderOrder = -2;
 const PAINT = [0x15171c, 0x2a2d33, 0x8c8f94, 0xc9c7c2, 0x5a1f1a, 0x1c2f4a, 0xd8d5cc, 0x3a3d42];
 for (let i = 0; i < CARS; i++) { const dir = rnd() < .5 ? 1 : -1, ax = rnd() < .5 ? 0 : 1, c = roads[Math.floor(rnd() * roads.length)];
   carD.push({ ax, c: c + (ax ? dir * 2.1 : -dir * 2.1), v: dir * (8 + rnd() * 8), o: rnd() * 960, ry: ax ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? -Math.PI / 2 : Math.PI / 2) });
@@ -564,10 +576,26 @@ const cabinMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
   rows.forEach((x, i) => { const h = k === 2 ? .52 : .4; if (i && k < 2) bx(x, belt + h / 2 - .06, 0, .14, h, hw * 1.7, .028); else for (const z of (i ? [-.5, 0, .5] : [-.38, .38])) { bx(x, belt + h / 2 - .04, z * hw / .74, .13, h, .44, .03); bx(x - .02, belt + h + .05, z * hw / .74, .09, .16, .24, .03); } });
   g.push(tint(new THREE.TorusGeometry(.17, .022, 5, 12).rotateY(Math.PI / 2).rotateZ(-.35).translate(rows[0] + .52, belt + .1, -.38 * hw / .74), .02, .02, .022));
   const im = new THREE.InstancedMesh(mergeGeometries(g), cabinMat, n); im.frustumCulled = false; return im; };
-const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 3.8, 3) }), tailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, .14, .08) });
+/* the headlamps: a dark housing with two lenses and a thin strip of daylight running lamp along its upper edge. From far off, where none of that can be told apart, the even glow it adds up to. q: middle of the big and of the small lens (across, up), radius, then the strip: height at the inner end and how much it climbs outwards */
+const headOf = q => { const m = new THREE.MeshBasicMaterial({ color: 0xffffff }); m.onBeforeCompile = sh => { sh.uniforms.uQ = { value: new THREE.Vector4(...q.slice(0, 4)) }; sh.uniforms.uS = { value: new THREE.Vector4(...q.slice(4)) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vH; uniform vec4 uQ, uS;').replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 h = vec2(abs(vH.z), vH.y); float px = max(fwidth(h.x), fwidth(h.y)), r = uS.x, d1 = length(h - uQ.xy) / r, d2 = length(h - uQ.zw) / (r * .72), e1 = px / r, e2 = e1 / .72;
+        float l1 = smoothstep(1. + e1, 1. - e1, d1), l2 = smoothstep(1. + e2, 1. - e2, d2), dy = abs(h.y - uS.y - uS.z * (h.x - uS.w)), st = smoothstep(.011 + px, .011 - px, dy);
+        vec3 near = vec3(.012, .013, .016) + vec3(.1, .1, .11) * (smoothstep(1.35, 1.2, d1) * (1. - l1) + smoothstep(1.35, 1.2, d2) * (1. - l2)) + vec3(1., .95, .84) * (l1 * mix(9., 3.2, smoothstep(.0, .9, d1)) + l2 * mix(4.5, 1.6, smoothstep(.0, .9, d2))) + vec3(.92, .97, 1.) * st * 2.4;
+        diffuseColor.rgb = mix(near, vec3(4.2, 3.8, 3.), smoothstep(.016, .05, px)); }`); };
+  m.customProgramCacheKey = () => 'head'; return m; }, headMats = [[.55, .572, .7, .592, .048, .6, .2, .5], [.52, .588, .66, .6, .046, .645, .04, .45], [.57, .7, .73, .7, .068, .81, .06, .475]].map(headOf);
+/* the wheels turn in the vertex shader: every corner of a tyre or a rim knows its axle, every car how far it has rolled */
+const AXLES = [[1.38, -1.32, .33], [1.25, -1.3, .31], [1.75, -1.55, .35]], TRK = [.78, .76, .86], wheelAt = (geo, k) => { const p = geo.attributes.position, n = p.count, ax = new Float32Array(n * 2), bad = new Uint8Array(n), [f, r, R] = AXLES[k], ix = geo.index, own = i => { const z = Math.abs(p.getZ(i)); if (z < TRK[k] - .115 || z > TRK[k] + .135) return 0; for (const a of [f, r]) if (Math.hypot(p.getX(i) - a, p.getY(i) - R) < R + .006) return a; return 0; };
+    for (let t = 0, m = ix ? ix.count : n; t < m; t += 3) { const v = [0, 1, 2].map(j => ix ? ix.getX(t + j) : t + j), o = v.map(own); if (!o[0] || o[0] !== o[1] || o[1] !== o[2]) for (const i of v) bad[i] = 1; }
+    for (let i = 0; i < n; i++) if (!bad[i]) { ax[i * 2] = own(i); ax[i * 2 + 1] = R; } geo.setAttribute('axle', new THREE.BufferAttribute(ax, 2)); },
+  rolls = m => { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 axle; attribute float roll;\nvec2 turn(vec2 v) { float c = cos(roll), s = sin(roll); return vec2(c * v.x + s * v.y, c * v.y - s * v.x); }').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif (axle.y > 0.) objectNormal.xy = turn(objectNormal.xy);').replace('#include <begin_vertex>', '#include <begin_vertex>\nif (axle.y > 0.) transformed.xy = axle + turn(transformed.xy - axle);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(.5));'); }; m.customProgramCacheKey = () => 'roll'; return m; };;
+const tailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, .14, .08) });
 ['sedan', 'hatchback', 'van'].forEach((name, k) => loadModel(name, sc => { const idx = carD.map((_, i) => i).filter(i => kindOf(i) === k), ms = [];
-  takePart(sc, 'Car').traverse(m => { if (!m.isMesh) return; const n = m.material.name, mat = n === 'CarPaint' ? cars.material : n === 'CarHead' ? headMat : n === 'CarTail' ? tailMat : m.material; if (n === 'CarGlass') { mat.envMapIntensity = 1.5; mat.roughness = .04; mat.transparent = true; mat.opacity = .5; mat.depthWrite = false; }
-    const im = new THREE.InstancedMesh(m.geometry, mat, idx.length); im.castShadow = n === 'CarPaint'; if (n === 'CarTail') { im.tl = true; idx.forEach((_, j) => im.setColorAt(j, C.setScalar(.32))); } im.receiveShadow = false; im.frustumCulled = false; if (n === 'CarPaint') idx.forEach((i, j) => { cars.getColorAt(i, C); im.setColorAt(j, C); }); ms.push(im); });
+  takePart(sc, 'Car').traverse(m => { if (!m.isMesh) return; const n = m.material.name, mat = n === 'CarPaint' ? cars.material : n === 'CarHead' ? headMats[k] : n === 'CarTail' ? tailMat : m.material; if (n === 'CarGlass') { mat.envMapIntensity = 1.5; mat.roughness = .04; mat.transparent = true; mat.opacity = .5; mat.depthWrite = false; mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(.5));'); }; mat.customProgramCacheKey = () => 'carglass'; }
+    const wh = n === 'CarTrim' || n === 'CarRim'; if (wh) { wheelAt(m.geometry, k); rolls(mat); }
+    const im = new THREE.InstancedMesh(m.geometry, mat, idx.length); if (wh) m.geometry.setAttribute('roll', im.rl = new THREE.InstancedBufferAttribute(new Float32Array(idx.length), 1).setUsage(THREE.DynamicDrawUsage)); im.castShadow = n === 'CarPaint'; if (n === 'CarTail') { im.tl = true; idx.forEach((_, j) => im.setColorAt(j, C.setScalar(.32))); } im.receiveShadow = false; im.frustumCulled = false; if (n === 'CarPaint') idx.forEach((i, j) => { cars.getColorAt(i, C); im.setColorAt(j, C); }); ms.push(im); });
   ms.push(cabin(k, idx.length)); props.add(...ms); fleets[k] = ms; if (fleets[0] && fleets[1] && fleets[2]) scene.remove(cars, carGlass, carLamps); }));
 
 /* ---------- site hoarding and yard ---------- */
@@ -576,14 +604,14 @@ const props = new THREE.Group(); scene.add(props);                    // cars, s
 const lineMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.9, .36, .12) }), PADY = .4, PAVE = .16;
 /* ---------- traffic: a signal at every crossing, and cars that stop for it and keep their distance. The lights are arithmetic on the clock; each car now has a place and a speed of its own ---------- */
 const SIG = 26, sigOf = (kx, kz, ax, tm) => { const ph = ((tm + ((kx * 3 + kz * 5) % 4 + 4) % 4 * 6.5) % SIG + SIG + (ax ? 0 : SIG / 2)) % SIG; return ph < 9.5 ? 0 : ph < 12 ? 1 : 2; };      // 0 green, 1 amber, 2 red. The two streets of a crossing run half a cycle apart, which leaves 3.5 s between one green and the next
-{ const lanes = {}; carD.forEach((c, i) => { c.dir = Math.sign(c.v); c.vm = Math.abs(c.v); c.u = c.vm; c.bl = .32; c.s = c.o % 960 - 480; c.hl = [2.3, 2.05, 2.7][kindOf(i)]; c.k = Math.round((c.c - 34) / 68); (lanes[c.ax + ':' + c.c] = lanes[c.ax + ':' + c.c] || []).push(c); });
+{ const lanes = {}; carD.forEach((c, i) => { c.dir = Math.sign(c.v); c.vm = Math.abs(c.v); c.u = c.vm; c.bl = .32; c.s = c.o % 960 - 480; c.hl = [2.3, 2.05, 2.7][kindOf(i)]; c.wr = AXLES[kindOf(i)][2]; c.k = Math.round((c.c - 34) / 68); (lanes[c.ax + ':' + c.c] = lanes[c.ax + ':' + c.c] || []).push(c); });
   for (const k in lanes) { const a = lanes[k].sort((p, q) => p.s - q.s); for (let n = 1; n < a.length; n++) a[n].s = Math.max(a[n].s, a[n - 1].s + 16); for (const c of a) { c.s = (c.s + 480) % 960 - 480; c.mates = a.filter(o => o !== c); } } }
 const drive = (dt, tm) => { for (const c of carD) { let free = 1e3;
     for (const o of c.mates) { let d = (o.s - c.s) * c.dir; if (d < 0) d += 960; d -= c.hl + o.hl + 2.4; if (d < free) free = d; }                    // the car ahead in the same lane
     const f = c.s * c.dir + c.hl, m = Math.ceil((f - 25.3) / 68);                                                                              // the next stop line: 9.3 m before the middle of a crossing
     if (m <= 6) { const d = 24.7 + 68 * m - f, x = c.dir > 0 ? m : -m - 1, st = sigOf(c.ax ? x : c.k, c.ax ? c.k : x, c.ax, tm); if (st === 2 || (st === 1 && d > c.u * c.u / 10)) free = Math.min(free, d); }
     const vt = Math.min(c.vm, Math.sqrt(6.4 * Math.max(0, free))); c.bl += ((vt < c.u - .01 || c.u < .3 ? 1.5 : .32) - c.bl) * Math.min(1, dt * 12); c.u = vt > c.u ? Math.min(vt, c.u + 2.6 * dt) : Math.max(vt, c.u - 7 * dt);      /* the brake lamps: on while it slows or stands */
-    c.s += c.dir * c.u * dt; if (c.s > 480) c.s -= 960; else if (c.s < -480) c.s += 960; } };
+    c.ro = ((c.ro || 0) + Math.min(.5, Math.min(c.u, 6 + (c.u - 6) * .3) * dt / c.wr)) % 6.2832; /* fast wheels are held back a little, or the frames would show them turning the wrong way */ c.s += c.dir * c.u * dt; if (c.s > 480) c.s -= 960; else if (c.s < -480) c.s += 960; } };
 for (let n = 0; n < 900; n++) drive(.05, (n - 900) * .05);
 let simT = 0;      // the clock of the traffic: it stops when the cars do, so a light never changes under a car that could not move
 const sigAt = [], sigHeads = [], SIGC = [[.1, 1, .42], [1, .5, .06], [1, .1, .06]]; let sigDot = null;      // the heads themselves come with the street furniture below: crossing, street and the state last shown, one entry for each way in
@@ -1119,29 +1147,36 @@ const mkGlyphs = () => {
 Promise.race([document.fonts && document.fonts.load ? document.fonts.load('600 92px "Bricolage Grotesque"', 'ąćęłńóśźżŁŚŻ') : 0, new Promise(r => setTimeout(r, 4000))]).then(mkGlyphs, mkGlyphs);   // wait for the Polish letters of the real font
 
 /* ---------- post ---------- */
-/* the wet road of the last drive: a mirror laid over the asphalt, broken into puddles, strong where the eye runs low along it and nearly gone from above. It runs into the streets that cross, so the wet does not stop at a line in the junctions */
+/* the wet road of the last drive: a mirror laid over the asphalt, broken into puddles, strong where the eye runs low along it, and from above helped along, or the street would look dry from up there. It runs into the streets that cross, so the wet does not stop at a line in the junctions */
 const wet = (() => { const v = [], ix = [], quad = (x0, x1, z0, z1) => { const n = v.length / 3; v.push(x0, -z0, 0, x1, -z0, 0, x1, -z1, 0, x0, -z1, 0); ix.push(n, n + 3, n + 2, n, n + 2, n + 1); }, x = 34;      /* RD.x, which is set further down */
   quad(x - 4.5, x + 4.5, -200, 106.5); for (const c of roads) if (c > -200 && c < 106) { quad(x - 74, x - 4.5, c - 4.5, c + 4.5); quad(x + 4.5, x + 74, c - 4.5, c + 4.5); }
   const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setIndex(ix);
   const m = new Reflector(q, { textureWidth: 512, textureHeight: 512, multisample: 0, clipBias: .003, shader: { name: 'WetRoad',
-    uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uAmt: { value: 0 } },
+    uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uAmt: { value: 0 }, uPool: { value: new THREE.Vector4(34, 34, 4, 0) }, uDim: { value: 8 } },
     vertexShader: 'uniform mat4 textureMatrix; varying vec4 vP; varying vec3 vD; void main() { vP = textureMatrix * vec4(position, 1.); vec4 w = modelMatrix * vec4(position, 1.); vD = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 color; uniform sampler2D tDiffuse; uniform float uAmt; varying vec4 vP; varying vec3 vD;
+    fragmentShader: `uniform vec3 color; uniform sampler2D tDiffuse; uniform float uAmt; uniform vec4 uPool; uniform float uDim; varying vec4 vP; varying vec3 vD;
       float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       float g(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      void main() { vec2 p = vD.xz * .25; float pud = smoothstep(.42, .58, g(p) * .55 + g(p * 2.3 + 7.) * .3 + g(p * 5.1 + 3.) * .15);
-        vec2 uv = vP.xy / vP.w + (vec2(g(vD.xz * 9.), g(vD.xz * 9. + 40.)) - .5) * .004 * (2. - pud) * clamp(1.5 - 9. * max(fwidth(vD.x), fwidth(vD.z)), 0., 1.);
-        float b = .004 * mix(4., 1., pud), t = 0.; vec3 c = vec3(0.); for (int i = -4; i <= 4; i++) { float a = 1. - abs(float(i)) / 5.; c += a * texture2D(tDiffuse, uv + vec2(float(i & 1) * .4, float(i)) * b * .5).rgb; t += a; }
-        vec3 e = cameraPosition - vD; float r = length(e), k = 1. - max(e.y / r, 0.), f = clamp((.02 + .98 * k * k * k * k * k) * mix(.25, 1., pud) * uAmt, 0., 1.) * exp(-.0027 * .0027 * r * r);
-        gl_FragColor = vec4(c / t * color * f, 1. - (1. - f) * (1. - .4 * mix(.6, 1., pud) * uAmt));
+      void main() { vec2 p = vD.xz * .25; float pud = smoothstep(.42, .58, g(p) * .55 + g(p * 2.3 + 7.) * .3 + g(p * 5.1 + 3.) * .15), pool = uPool.w * (1. - smoothstep(-.35, .35, length(vD.xz - uPool.xy) + (g(vD.xz * .45) * .7 + g(vD.xz * 1.3) * .3 - .5) * 6. - uPool.z)); pud = max(pud, pool);
+        vec2 uv = vP.xy / vP.w + (vec2(g(vD.xz * 9.), g(vD.xz * 9. + 40.)) - .5) * .004 * (2. - pud) * (1. - .8 * pool) * clamp(1.5 - 9. * max(fwidth(vD.x), fwidth(vD.z)), 0., 1.);
+        float b = .004 * mix(4., 1., pud) * (1. - .85 * pool), t = 0.; vec3 c = vec3(0.); for (int i = -4; i <= 4; i++) { float a = 1. - abs(float(i)) / 5.; c += a * texture2D(tDiffuse, uv + vec2(float(i & 1) * .4, float(i)) * b * .5).rgb; t += a; }
+        vec3 e = cameraPosition - vD; float up = smoothstep(3., 22., e.y), r = length(e), k = 1. - max(e.y / r, 0.), f = clamp((.02 + .6 * up + .98 * k * k * k * k * k) * mix(.25, 1., pud) * uAmt, 0., 1.); f = mix(f, .96, pool) * exp(-.0027 * .0027 * r * r);
+        gl_FragColor = vec4(min(c / t, vec3(uDim)) * color * f * (1. + .7 * up), 1. - (1. - f) * (1. - (.4 + .25 * up) * mix(.6, 1., pud) * uAmt));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` } });
   m.material.transparent = m.material.premultipliedAlpha = true; m.material.depthWrite = false; m.material.uniforms.color.value.set(0xffffff);
   m.rotation.x = -Math.PI / 2; m.position.y = .072; m.renderOrder = -1; m.frustumCulled = false; m.visible = false; scene.add(m); return m; })();
-let wetWarm = false, night = false, nightN = 0;
+/* the way out: the camera tips over the puddle at the next crossing, goes into the sky that stands in it and comes up facing the real thing. Under the water there is only the dome turned upside down, which along any ray shows what the puddle showed, so the cut between the two cannot be seen */
+const DIVE = 270 / 850, WX0 = .48, SC = [739.5, 45, 100], EZ = .47, SCT = SC[0] + SC[1] + SC[2], gAt = q => { q *= SCT; return q < SC[0] ? q / 850 : q < SC[0] + SC[1] ? .87 + (q - SC[0]) / SC[1] * .13 : (q = (q - SC[0] - SC[1]) / SC[2], 1 + q * (1 + EZ * (1 - q)) * DIVE); }, qAt = g => (g < .87 ? g * 850 : g < 1 ? SC[0] + (g - .87) / .13 * SC[1] : SC[0] + SC[1] + (1 + EZ - Math.sqrt((1 + EZ) ** 2 - 4 * EZ * Math.min(1, (g - 1) / DIVE))) / (2 * EZ) * SC[2]) / SCT,      /* how far down the page each part takes, in hundredths of a screen: the scenes, the road, the dive. EZ: the dive goes in fast and comes out slowly */
+  MOON = new THREE.Vector3(.5215, .4212, .7421), moonUp = new THREE.Vector3(), under = new THREE.Scene(), underDome = new THREE.Mesh(skyDome.geometry, skyMat); underDome.scale.y = -1; underDome.frustumCulled = false; under.add(underDome);
+const poolSky = new THREE.Mesh(new THREE.PlaneGeometry(9, 40), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { ...skyMat.uniforms, uO: { value: 0 } },      /* the open sky alone, laid over the water while the houses leave the reflection */
+  vertexShader: 'varying vec3 d; void main(){ vec4 w = modelMatrix * vec4(position, 1.); d = w.xyz - cameraPosition; d.y = -d.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: skyMat.fragmentShader.replace('uniform float tod, tm;', 'uniform float tod, tm, uO;').replace('gl_FragColor = vec4(c,1.);', 'gl_FragColor = vec4(c, uO);') }));
+poolSky.rotation.x = -Math.PI / 2; poolSky.position.set(34, .078, 34); poolSky.frustumCulled = false; poolSky.visible = false; scene.add(poolSky);
+let wetWarm = false, night = false, nightN = 0, poolBig = false, odd = 0;
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera));
+const view = new RenderPass(scene, camera); composer.addPass(view);
 const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), .4, .6, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
 /* the colour grade, on the finished picture: a little more contrast, cool shadows, warm lights, darker corners, a trace of grain. uAmt takes it off inside the letters, where it would tint the greys of the phone */
 const grade = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uAmt: { value: 1 }, uT: { value: 0 } },
@@ -1211,12 +1246,13 @@ function buildCam(p, time, P_, L_) {
   const a = -1.3 + p * 2.5 + Math.sin(time * .12) * .03, r = 104 - 30 * Math.sin(p * Math.PI) + 18 * cl((p - .8) / .2) + 42 * wide, h = 30 + 26 * p - 16 * cl((p - .85) / .15) + 8 * wide;
   P_.set(Math.cos(a) * r, h, Math.sin(a) * r); L_.set(2 - 9 * wide, 6 + topY * .5 + 6 * cl((p - .85) / .15) + 30 * wide, 6 * wide); return topY;
 }
-const RD = { x: 34, z0: 92, y: 1.15 }, RDL = 114, RC = new THREE.CatmullRomCurve3([V(), V(50, 20, 50), V(20, 22, 41), V(10, 45, 39), V(6, ROOF + 8, 31), V()], false, 'centripetal'), GLZ = V(0, 0, 13.4);      /* RC: from the model in towards the corner of the tower, close along its glass, then out and over the roof. GLZ: where the camera looks while it runs along the glass, so the sky and the city show in it */      /* the drive at the end: straight down the street beside the tower, at the height of a car's bonnet */
+const RD = { x: 34, z0: 92, y: 1.15 }, RDL = 44, RC = new THREE.CatmullRomCurve3([V(), V(50, 20, 50), V(20, 22, 41), V(10, 45, 39), V(6, ROOF + 8, 31), V()], false, 'centripetal'), GLZ = V(0, 0, 13.4);      /* RC: from the model in towards the corner of the tower, close along its glass, then out and over the roof. GLZ: where the camera looks while it runs along the glass, so the sky and the city show in it */      /* the drive at the end: straight down the street beside the tower, at the height of a car's bonnet */
 function roadPt(d, P_) { P_.set(RD.x, RD.y, RD.z0 - d); }
 function pose(k, u, P_, L_) { off.copy(k.p).sub(k.l).applyAxisAngle(UP, (u - .5) * k.sw); P_.copy(k.l).add(off); L_.copy(k.l); }
 
 const word = $('word'), LETTERS = [...'Dziękuję'].map(ch => { const e = document.createElement('span'); e.textContent = ch; word.appendChild(e); return e; });
 let g = 0, lastP = -1, last = performance.now(), key = '', nOk = -1, veil = $('veil'), t0 = 0, nextPlay = 0, wasInside = false;
+{ const h = document.querySelector('#agents h2'), f = () => document.body.classList.toggle('read', h.getBoundingClientRect().top < 84); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); f(); }
 const J = $('journey'), line = $('line'), bk = $('bk'), resp = $('resp');
 /* ---------- the phone can be picked up: the app itself in a frame, with its sound off. bociek/ is built from the APK by bociek_demo.py ---------- */
 const tryB = $('try'), try2 = $('try2'), demo = $('demo'), dev = $('dev'), devS = $('devS'), PV = new THREE.Vector3(); let demoOn = false, demoHold = false, demoY = 0, demoT = 0, demoR = 0, tryOn = false, phoneLive = false, bkOn = false;
@@ -1242,14 +1278,14 @@ addEventListener('pointerdown', () => { if (vid.paused) vid.play().catch(() => {
 function frame(now) {
   if (demoHold) { last = now; requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, (now - last) / 1000); last = now; const time = now / 1000;
-  const span = Math.max(1, J.offsetHeight - innerHeight), tgt = cl(scrollY / span);
+  const span = Math.max(1, J.offsetHeight - innerHeight), tgt = gAt(cl(scrollY / span));
   g = reduce ? tgt : g + (tgt - g) * Math.min(1, dt * 4.5);
   const p = cl(g / B);
   if (Math.abs(p - lastP) > 1e-5) { build(p); stage(p); lastP = p; }
   let s = 0, u = 0, topY, k;
   if (g <= B) topY = buildCam(p, time, cp, cl2);
   else {
-    topY = ROOF; let o = 1; while (o < 4 && g >= CUT[o]) o++; s = ORDER[o]; u = (g - CUT[o - 1]) / (CUT[o] - CUT[o - 1]);
+    topY = ROOF; let o = 1; while (o < 4 && g >= CUT[o]) o++; s = ORDER[o]; u = Math.min(1, (g - CUT[o - 1]) / (CUT[o] - CUT[o - 1]));
     if (s === 3) { buildCam(1, time, fp, fl); pose(SITE, u, cp, cl2); k = sm(cl(u / .42)); cp.lerpVectors(fp, cp, k); cl2.lerpVectors(fl, cl2, k); cp.y += Math.sin(k * Math.PI) * 6; }
     else if (s === 4) { const d = RDL * u * (.3 + .7 * u); roadPt(d, fp); roadPt(d + 14, fl); fl.y = RD.y - .15; k = sm(cl(u / .34)); cp.lerpVectors(X2p, fp, k); cl2.lerpVectors(X2l, fl, sm(cl(u / .26))); }
     else if (s === 1) { pose(SITE, 1, fp, fl); pose(TEN, u, cp, cl2); k = cl(u / .5); RC.points[0].copy(fp); RC.points[5].copy(cp); RC.getPoint(sm(k), cp); GLZ.x = cp.x - 12; GLZ.y = cp.y + 3; fp.lerpVectors(fl, GLZ, sm(cl(k / .36))); cl2.lerpVectors(fp, cl2, sm(cl((k - .56) / .3))); }      /* in to the tower, up its glass with the towers behind the camera standing in it, then on to the roof */
@@ -1259,6 +1295,7 @@ function frame(now) {
       else { k = (u - .74) / .26; const a = sm(cl(k / .5)), b = sm(cl((k - .42) / .58)); cp.lerpVectors(E2, G2, a).lerp(X2p, b); cl2.lerpVectors(L2, X2l, b); } }   // back out and turn away in one eased move
   }
 
+  let w = cl((g - 1) / DIVE); if (reduce) w = w < WX0 ? 0 : 1; const below = w >= WX0;      /* w: along the dive. With reduced motion it is a plain cut */
   const inside = s === 2 && cp.z < 13.4 && Math.abs(cp.x - WX) < 1.3, e = inside ? (u < UMID ? cl((u - UIN) / (.64 - UIN)) : cl((UOUT - u) / (UOUT - UMID))) : 0;
   if (inside !== wasInside) { wasInside = inside; inner.visible = inside; if (!inside) for (const o of outer) o.visible = true; }
   const nearW = s === 2 ? sm(cl((9 - cp.distanceTo(W)) / 8)) : 0;
@@ -1269,19 +1306,22 @@ function frame(now) {
       if (h === hero) { const c = sc * (1 - sm(cl(t / .4))); sx = WX + Math.cos(an) * h.R + h.ox * c; sy = W.y + Math.sin(an) * h.R + h.oy * c; } }      // from the middle of the stroke to the middle of the letter
     const my = (.5 + .43 * sm(cl((e - .5) / .5))) * d * Math.tan(camera.fov * Math.PI / 360), mx = my * camera.aspect, tx = sx + (HERO.ex - sx) * a, ty = sy + (HERO.ey - sy) * a;      // a plain zoom: the letter never gets nearer the edge than this
     cp.set(Math.min(sx + mx, Math.max(sx - mx, tx)), Math.min(sy + my, Math.max(sy - my, ty)), HZ + d); cl2.set(cp.x, cp.y, HZ); }
-  { const f0 = camera.userData.f0 || 38, fv = f0 + (s === 4 ? (f0 > 50 ? 8 : 20) * sm(cl(u / .34)) : 0); if (Math.abs(camera.fov - fv) > .01) { camera.fov = fv; camera.updateProjectionMatrix(); } }      /* a wider lens down on the road, so the street runs past */
+  { const f0 = camera.userData.f0 || 38, fv = f0 + (s === 4 ? (f0 > 50 ? 8 : 20) * sm(cl(u / .34)) * (1 - sm(cl(w / .42))) + (f0 > 50 ? 0 : 10) * sm(cl((w - .55) / .45)) : 0); if (Math.abs(camera.fov - fv) > .01) { camera.fov = fv; camera.updateProjectionMatrix(); } }      /* a wider lens down on the road, so the street runs past */
+  if (w > 0) { cp.z -= 14.5 * (1 - Math.exp(-w / .128)); cp.y = RD.y - .47 * Math.pow(cl(w / WX0), 3); }      /* the drive runs out in one long braking and stops over the crossing */
   camera.position.copy(cp); camera.lookAt(cl2);
+  if (w > 0) { const ph = innerWidth < 560, th = Math.tan(((camera.userData.f0 || 38) + (camera.userData.f0 > 50 ? 0 : 10)) * Math.PI / 360), rest = sm(cl((scrollY - span) / Math.max(1, ph ? innerHeight : document.documentElement.scrollHeight - innerHeight - span))); camera.rotation.set(-.0107 - 2.6 * Math.pow(sm(cl(w / .92)), 1.4) - (Math.atan(th * (ph ? .87 : .68)) - Math.atan(th * .5)) * rest, ((camera.userData.f0 || 38) > 50 ? .5 : .08) * sm(cl((w - .5) / .5)), 0, 'YXZ'); }      /* head over: past straight down it is upright again, looking up. Behind the text it goes on tipping down, so the moon climbs, never out of the picture: on a phone to the free corner beside the name */
 
   const tod = sm(cl((g - .16) / .6));                    // blue hour while it is built, night by the end
-  skyMat.uniforms.tod.value = tod; skyMat.uniforms.tm.value = time; skyDome.position.copy(camera.position);
+  skyMat.uniforms.tod.value = tod; skyMat.uniforms.tm.value = time; skyDome.position.copy(camera.position); underDome.position.copy(camera.position); view.scene = below ? under : scene;
+  if (below) { const f0 = camera.userData.f0 || 38, th = Math.tan((f0 > 50 ? f0 : f0 + 10) * Math.PI / 360), a = (f0 > 50 ? .5 : .08) + Math.atan(th * camera.aspect * (innerWidth < 560 ? .64 : .6)), h = Math.PI - 2.6107 + Math.atan(th * .5); skyMat.uniforms.monR.value = innerWidth < 560 ? .032 : .042; skyMat.uniforms.mon.value.copy(moonUp.set(Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h))); } else skyMat.uniforms.mon.value.copy(MOON);      /* over the text the moon hangs high on the right, whatever the shape of the screen */
   if (inside) { scene.fog.color.setRGB(0, 0, 0); scene.fog.density = .011; } else { scene.fog.color.setRGB(.58 - .52 * tod, .4 - .32 * tod, .33 - .19 * tod); scene.fog.density = .0027; }
   sun.intensity = 3.4 * (1 - tod * .88); hemi.intensity = .9 - .15 * tod; sun.color.setRGB(1 - .55 * tod, .434 + .12 * tod, .168 + .83 * tod); hemi.color.setRGB(.219 - .1 * tod, .305 - .1 * tod, .578 - .1 * tod); hemi.groundColor.setRGB(.023 + .03 * tod, .018 + .012 * tod, .014); halo.material.opacity = .45 * tod; mqLight.intensity = 600 * tod; mqFill.intensity = 170 * tod; mqBake.uGain.value = .62 - .1 * tod; courtLight.intensity = 130 * tod * (court.visible ? 1 : 0);
   for (const m of litMats) m.emissiveIntensity = .9 + 1.3 * tod;
-  lampU.uLamp.value = 3 + 6 * tod; pools.material.opacity = .05 + .1 * tod; beams.material.opacity = .05 + .16 * tod; skyLamp.opacity = tod * (.25 + .75 * Math.max(0, Math.sin(time * 2.6)));
+  lampU.uLamp.value = 3 + 6 * tod; pools.material.opacity = .05 + .1 * tod; beams.material.uniforms.uK.value = .3 + 3.4 * tod; skyLamp.opacity = tod * (.25 + .75 * Math.max(0, Math.sin(time * 2.6)));
   if (!inside && time > envAt && (envTod < 0 || Math.abs(tod - envTod) > .12)) { envTod = tod; envAt = time + .6; wet.visible = false; refreshEnv(); }
   if (!inside) { simT += dt; drive(dt, simT); signals(simT); for (let i = 0; i < CARS; i++) { const c = carD[i], t = c.s; Q.setFromAxisAngle(UP, c.ry); P.set(c.ax ? t : c.c, 0, c.ax ? c.c : t); M.compose(P, Q, ONE); beams.setMatrixAt(i, M); carShade.setMatrixAt(i, M); const fl = fleets[kindOf(i)];
-      if (fl) { M.elements[13] = .06; for (const m of fl) { m.setMatrixAt(slot[i], M); if (m.tl) m.setColorAt(slot[i], C.setScalar(c.bl)); } M.copy(ZERO); } cars.setMatrixAt(i, M); carGlass.setMatrixAt(i, M); carLamps.setMatrixAt(i, M); }
-    for (const fl of fleets) if (fl) for (const m of fl) { m.instanceMatrix.needsUpdate = true; if (m.tl) m.instanceColor.needsUpdate = true; }
+      if (fl) { M.elements[13] = .06; for (const m of fl) { m.setMatrixAt(slot[i], M); if (m.rl) m.rl.array[slot[i]] = c.ro; if (m.tl) m.setColorAt(slot[i], C.setScalar(c.bl)); } M.copy(ZERO); } cars.setMatrixAt(i, M); carGlass.setMatrixAt(i, M); carLamps.setMatrixAt(i, M); }
+    for (const fl of fleets) if (fl) for (const m of fl) { m.instanceMatrix.needsUpdate = true; if (m.rl) m.rl.needsUpdate = true; if (m.tl) m.instanceColor.needsUpdate = true; }
     cars.instanceMatrix.needsUpdate = carGlass.instanceMatrix.needsUpdate = carLamps.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = carShade.instanceMatrix.needsUpdate = true; }
 
   const gone = cl((p - .8) / .06); crane.scale.setScalar(1 - ease(gone)); crane.visible = gone < 1;
@@ -1295,7 +1335,10 @@ function frame(now) {
     cage.position.y = .4 + cageY; }
   for (const m of siteLamps) m.emissiveIntensity = .6 + 3 * tod; for (const l of siteSpots) l.intensity = 700 * pk;
   if (drum) drum.rotateY(dt * .8); if (excTop) excTop.rotation.y = Math.sin(time * .23) * .5; if (hookLoad) hookLoad.visible = Math.sin(time * .2) < 0;      // loaded on the way to the building, empty on the way back
-  wet.visible = s === 4 && u > .02; if (veil && mdl.ready && !wetWarm) wetWarm = wet.visible = true; wet.material.uniforms.uAmt.value = sm(cl((u - .02) / .3));      /* drawn once behind the veil: its shader takes a second to build, which would otherwise stop the picture on the way down to the road */
+  if ((w > 0) !== poolBig) { poolBig = w > 0; wet.getRenderTarget().setSize(poolBig ? 1024 : 512, poolBig ? 1024 : 512); }
+  wet.material.uniforms.uPool.value.set(34, 34, 4 + 22 * sm(cl((w - .12) / .26)), sm(cl((u - .85) / .15))); wet.material.uniforms.uDim.value = 8 * Math.pow(.01, cl((w - .27) / .13));      /* the lit windows go out before the houses do, or they would hang in the sky */
+  poolSky.material.uniforms.uO.value = sm(cl((w - .33) / .13)); poolSky.visible = w > .33 && !below;
+  wet.renderOrder = w > .2 ? 2 : -1; poolSky.renderOrder = 3; const rain = s === 4 || s === 2 && !inside && u > UMID; wet.visible = rain && !below; if (veil && mdl.ready && !wetWarm) wetWarm = wet.visible = poolSky.visible = true; wet.material.uniforms.uAmt.value = 1;      /* the rain has fallen while the camera was in the room: the street is wet from the moment it is seen again. Drawn once behind the veil: its shader takes a second to build, which would otherwise stop the picture on the way down to the road */
   { const n = s === 4 && u > .3; const turn = n !== night; if (turn) { night = n; nightN = 0; renderer.shadowMap.autoUpdate = !n; } const redo = n && nightN++ % 40 === 0; if (turn || redo) { cars.castShadow = !n; for (const f of fleets) if (f) for (const m of f) m.castShadow = !n; } if (redo) renderer.shadowMap.needsUpdate = true;      /* the sun is all but out down here: its shadows are redrawn now and then, not every frame, which pays for the mirror */ }
   grade.uniforms.uAmt.value = 1 - sm(cl(e / .5)); if (!reduce) grade.uniforms.uT.value = time % 10;
   bloom.strength += ((inside ? .2 : s === 2 ? .24 : .38 + .14 * tod) - bloom.strength) * Math.min(1, dt * 3);
@@ -1323,12 +1366,12 @@ function frame(now) {
   const bs = p < .07 ? 0 : p < .43 ? 1 : p < .84 ? 2 : 3, nk = s === 0 ? 'b' + bs : s === 1 && u < .3 ? 's1a' : 's' + s;
   if (nk !== key) { key = nk; line.innerHTML = '<div>' + PANEL[nk] + '</div>'; }
   const past = 1 - cl((scrollY - span) / (innerHeight * .45));
-  const vis = (s === 0 ? 1 - sm(cl((p - .95) / .05)) : s === 2 ? sm(cl((u - .07) / .08)) * (1 - sm(cl((u - .32) / .08))) : s === 1 && u < .3 ? sm(cl((u - .04) / .08)) * (1 - sm(cl((u - .22) / .07))) : s === 4 ? sm(cl((u - .45) / .2)) : sm(cl((u - .3) / .14)) * (1 - sm(cl((u - .9) / .1)))) * past;
+  const vis = (s === 0 ? 1 - sm(cl((p - .95) / .05)) : s === 2 ? sm(cl((u - .07) / .08)) * (1 - sm(cl((u - .32) / .08))) : s === 1 && u < .3 ? sm(cl((u - .04) / .08)) * (1 - sm(cl((u - .22) / .07))) : s === 4 ? sm(cl((u - .32) / .13)) * (1 - sm(cl((w - .14) / .14))) : sm(cl((u - .3) / .14)) * (1 - sm(cl((u - .9) / .1)))) * past;
   { phoneLive = inside && e > .9; const live = phoneLive && !demoOn, bo = +bk.style.opacity > .5; if (bo !== bkOn) { bkOn = bo; try2.classList.toggle('on', bo); } if (live) { const r = phoneRect(); tryB.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; tryB.style.width = r[2].toFixed(1) + 'px'; tryB.style.height = r[3].toFixed(1) + 'px'; } if (live !== tryOn) { tryOn = live; tryB.classList.toggle('on', live); } }
   line.style.opacity = vis; bk.style.opacity = s === 2 ? sm(cl((u - .52) / .08)) * (1 - sm(cl((u - .72) / .04))) : 0;
   if (s === 2) { const n = Math.round(cl((u - .57) / .12) * LETTERS.length); if (n !== nOk) { nOk = n; LETTERS.forEach((e, i) => e.classList.toggle('ok', i < n)); resp.classList.toggle('done', n === LETTERS.length); } }
-  $('fill').style.width = g * 100 + '%'; $('hint').style.opacity = g > .01 || scrollY > 40 ? 0 : .7;
-  if (scrollY < span + innerHeight * 1.3) composer.render();
+  $('fill').style.width = qAt(g) * 100 + '%'; $('hint').style.opacity = g > .01 || scrollY > 40 ? 0 : .7;
+  if (scrollY < span + innerHeight || (odd ^= 1)) composer.render();      /* behind the text the sky moves slowly: every other frame will do */
   if (window.veilT) { clearTimeout(window.veilT); window.veilT = 0; }                       // a frame was drawn: the fallback that lifts the veil is no longer needed
   if (veil && (mdl.ready || now - born > 9000)) { if (!t0) t0 = time; const o = 1 - sm(cl((time - t0 - .15) / 1.3)); veil.style.opacity = o; if (o <= 0) { veil.remove(); veil = null; } }
   requestAnimationFrame(frame);
